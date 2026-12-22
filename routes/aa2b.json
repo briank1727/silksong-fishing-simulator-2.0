@@ -2,14 +2,6 @@
  "version": 1,
  "stops": [
   {
-   "scene": "bay_mansion",
-   "lure": "standard",
-   "tools": [
-    "Volt Filament"
-   ],
-   "excluded_pools": []
-  },
-  {
    "scene": "bay_island_clam",
    "lure": "standard",
    "tools": [
@@ -297,6 +289,14 @@
   },
   {
    "scene": "bay_05",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_mansion",
    "lure": "standard",
    "tools": [
     "Volt Filament"

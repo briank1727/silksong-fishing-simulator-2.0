@@ -185,9 +185,9 @@ class App(ttk.Frame):
         self.canvas = tk.Canvas(top, height=140, background='white', highlightthickness=0)
         self.canvas.pack(side='left', fill='x', expand=True, padx=(8, 0), pady=4)
         self.canvas.bind('<Configure>', lambda e: self._histogram())
-        cols = ('#', 'scene', 'pool', 'width', 'group', 'catch', 'fished', 'bites', 'mean s', 'p90 s')
+        cols = ('scene', 'catch', 'group', '#', 'pool', 'width', 'fished', 'bites', 'mean s', 'p90 s')
         self.res_tree = ttk.Treeview(tab, columns=cols, show='headings', height=10)
-        for c, w in zip(cols, (40, 150, 260, 70, 200, 220, 60, 55, 60, 60)):
+        for c, w in zip(cols, (150, 220, 200, 40, 260, 70, 60, 55, 60, 60)):
             self.res_tree.heading(c, text=c.title() if c[0].isalpha() and ' ' not in c else c)
             self.res_tree.column(c, width=w, stretch=c == 'catch', anchor='w')
         self.res_tree.pack(fill='both', expand=True, pady=4)
@@ -614,8 +614,8 @@ class App(ttk.Frame):
         self.res_tree.delete(*self.res_tree.get_children())
         for row in v['plan']:
             self.res_tree.insert('', 'end', values=(
-                row['route_index'] + 1, row['scene'], row['pool'], f"{row['width']:g}", row['group'],
-                ', '.join(row['species']), f"{row['fished_share']:.0%}", f"{row['bites_mean']:.1f}",
+                row['scene'], ', '.join(row['species']), row['group'], row['route_index'] + 1, row['pool'],
+                f"{row['width']:g}", f"{row['fished_share']:.0%}", f"{row['bites_mean']:.1f}",
                 f"{row['time_mean']:.0f}", f"{row['time_p90']:.0f}"))
         lines = [f'Stop {i + 1} ({scene}) has no usable pool: ' + '; '.join(f'{k}: {v}' for k, v in reasons.items())
                  for i, scene, reasons in v['skipped']]

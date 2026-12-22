@@ -121,7 +121,8 @@ def test_run_shows_results_and_skipped_scenes(app):
     app._work(stops, skipped, s['objective'], s['min_success'], s['accuracy'])  # synchronously, not in the thread
     app._poll()
     first = app.res_tree.item(app.res_tree.get_children()[0], 'values')
-    assert 'width' not in first[2] and float(first[3]) > 0  # pool name and width in separate columns
+    assert first[0] in water and first[1] and first[2]  # scene, then catch, then group
+    assert 'width' not in first[4] and float(first[5]) > 0  # pool name and width in separate columns
     assert 'Success' in app.totals_var.get()
     assert 's per cast' in app.totals_var.get()
     assert app.unplanned_tree.get_children() and app.skip_tree.get_children()

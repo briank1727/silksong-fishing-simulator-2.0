@@ -1,5 +1,5 @@
 {
  "objective": "mean",
- "accuracy": "normal",
+ "accuracy": "accurate",
  "min_success": 0.95
 }
