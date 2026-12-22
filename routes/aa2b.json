@@ -75,14 +75,6 @@
    "excluded_pools": []
   },
   {
-   "scene": "bay_cave_04",
-   "lure": "standard",
-   "tools": [
-    "Volt Filament"
-   ],
-   "excluded_pools": []
-  },
-  {
    "scene": "bay_cave_05",
    "lure": "standard",
    "tools": [
@@ -112,14 +104,6 @@
    "excluded_pools": []
   },
   {
-   "scene": "bay_cave_11",
-   "lure": "standard",
-   "tools": [
-    "Volt Filament"
-   ],
-   "excluded_pools": []
-  },
-  {
    "scene": "bay_treasure_island",
    "lure": "standard",
    "tools": [
@@ -142,22 +126,6 @@
   },
   {
    "scene": "bay_04",
-   "lure": "standard",
-   "tools": [
-    "Volt Filament"
-   ],
-   "excluded_pools": []
-  },
-  {
-   "scene": "shadow_02",
-   "lure": "standard",
-   "tools": [
-    "Volt Filament"
-   ],
-   "excluded_pools": []
-  },
-  {
-   "scene": "shadow_04b",
    "lure": "standard",
    "tools": [
     "Volt Filament"
@@ -240,23 +208,7 @@
    "excluded_pools": []
   },
   {
-   "scene": "weave_07",
-   "lure": "standard",
-   "tools": [
-    "Volt Filament"
-   ],
-   "excluded_pools": []
-  },
-  {
    "scene": "weave_03",
-   "lure": "standard",
-   "tools": [
-    "Volt Filament"
-   ],
-   "excluded_pools": []
-  },
-  {
-   "scene": "shadow_11",
    "lure": "standard",
    "tools": [
     "Volt Filament"
@@ -272,47 +224,7 @@
    "excluded_pools": []
   },
   {
-   "scene": "shadow_01",
-   "lure": "standard",
-   "tools": [
-    "Volt Filament"
-   ],
-   "excluded_pools": []
-  },
-  {
-   "scene": "shadow_16",
-   "lure": "standard",
-   "tools": [
-    "Volt Filament"
-   ],
-   "excluded_pools": []
-  },
-  {
-   "scene": "shadow_10",
-   "lure": "standard",
-   "tools": [
-    "Volt Filament"
-   ],
-   "excluded_pools": []
-  },
-  {
-   "scene": "shadow_19",
-   "lure": "standard",
-   "tools": [
-    "Volt Filament"
-   ],
-   "excluded_pools": []
-  },
-  {
    "scene": "shadow_24",
-   "lure": "standard",
-   "tools": [
-    "Volt Filament"
-   ],
-   "excluded_pools": []
-  },
-  {
-   "scene": "shadow_12",
    "lure": "standard",
    "tools": [
     "Volt Filament"

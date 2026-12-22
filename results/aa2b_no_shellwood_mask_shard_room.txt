@@ -1,0 +1,957 @@
+{
+ "version": 1,
+ "name": "aa2b_no_shellwood_mask_shard_room",
+ "created": "2026-12-21T23:52:36",
+ "route_file": "aa2b_no_shellwood_mask_shard_room.json",
+ "route": {
+  "version": 1,
+  "stops": [
+   {
+    "scene": "bay_mansion",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_island_clam",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_island_test",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": [
+     [
+      "Surface Water Region Right",
+      1416.17
+     ],
+     [
+      "Surface Water Region Mid",
+      305.57
+     ]
+    ]
+   },
+   {
+    "scene": "bay_01",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_island_tavern",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_island_pillars",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_fort_01",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_cave_01",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_cave_05",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": [
+     [
+      "Surface Water Region",
+      28.98
+     ],
+     [
+      "Surface Water Region (2)",
+      28.98
+     ],
+     [
+      "Surface Water Region (3)",
+      17.75
+     ]
+    ]
+   },
+   {
+    "scene": "bay_cave_02",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_treasure_island",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": [
+     [
+      "Surface Water Region",
+      1849.44
+     ]
+    ]
+   },
+   {
+    "scene": "bay_03",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_04",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "dust_09",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": [
+     [
+      "Surface Water Region (1)",
+      39.22
+     ]
+    ]
+   },
+   {
+    "scene": "dust_05",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": [
+     [
+      "Surface Water Region (2)",
+      54.73
+     ]
+    ]
+   },
+   {
+    "scene": "dust_10",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": [
+     [
+      "Surface Water Region",
+      23.51
+     ],
+     [
+      "Surface Water Region (2)",
+      16.58
+     ]
+    ]
+   },
+   {
+    "scene": "dust_02",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "shellwood_19",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "shellwood_04b",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "weave_03",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "shadow_13",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "shadow_24",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "shadow_18",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "greymoor_08",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "wisp_02",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "slab_03",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "hang_10",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "hang_09",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "aqueduct_03",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "aqueduct_05",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_05",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   }
+  ]
+ },
+ "objective": "mean",
+ "accuracy": "normal",
+ "min_success": 0.95,
+ "feasible": true,
+ "success_rate": 1.0,
+ "stops_fished": 19,
+ "time_per_cast": 14.258656732061844,
+ "evaluations": 2608,
+ "stats": {
+  "mean": {
+   "time": 926.8098358526735,
+   "casts": 64.9998
+  },
+  "p75": {
+   "time": 993.0318953978648,
+   "casts": 69.0
+  },
+  "p90": {
+   "time": 1057.701238158492,
+   "casts": 73.0
+  },
+  "p95": {
+   "time": 1100.6182559381443,
+   "casts": 76.0
+  }
+ },
+ "plan": [
+  {
+   "stop": 0,
+   "route_index": 0,
+   "scene": "bay_mansion",
+   "pool": "Surface Water Region",
+   "width": 5251.97,
+   "group": "Bay Mansion",
+   "lure": "standard",
+   "species": [
+    "Flinnlin",
+    "Squibble"
+   ],
+   "fished_share": 1.0,
+   "bites_mean": 3.7449,
+   "time_mean": 54.142192475712136,
+   "time_p90": 87.1552419496517
+  },
+  {
+   "stop": 1,
+   "route_index": 1,
+   "scene": "bay_island_clam",
+   "pool": "Surface Water Region",
+   "width": 5251.97,
+   "group": "Bay Clam",
+   "lure": "standard",
+   "species": [
+    "Sea Criggle"
+   ],
+   "fished_share": 1.0,
+   "bites_mean": 2.7015,
+   "time_mean": 39.10799136485599,
+   "time_p90": 77.56498302678052
+  },
+  {
+   "stop": 2,
+   "route_index": 2,
+   "scene": "bay_island_test",
+   "pool": "Surface Water Region Left",
+   "width": 1895.45,
+   "group": "Bay Reef Left",
+   "lure": "standard",
+   "species": [
+    "Cone Hermit",
+    "Pod Hermit",
+    "Shell Hermit"
+   ],
+   "fished_share": 1.0,
+   "bites_mean": 5.5396,
+   "time_mean": 80.72798476994686,
+   "time_p90": 123.20256978435417
+  },
+  {
+   "stop": 5,
+   "route_index": 4,
+   "scene": "bay_island_tavern",
+   "pool": "Surface Water Region",
+   "width": 5251.97,
+   "group": "Bay Tavern",
+   "lure": "standard",
+   "species": [
+    "Salt Urchin",
+    "Slig"
+   ],
+   "fished_share": 1.0,
+   "bites_mean": 3.4503,
+   "time_mean": 49.52812582911062,
+   "time_p90": 88.44024495963434
+  },
+  {
+   "stop": 6,
+   "route_index": 5,
+   "scene": "bay_island_pillars",
+   "pool": "Surface Water Region",
+   "width": 5251.97,
+   "group": "Bay Pillars",
+   "lure": "standard",
+   "species": [
+    "Cuegong",
+    "Spindlefin"
+   ],
+   "fished_share": 0.7419,
+   "bites_mean": 2.7338,
+   "time_mean": 38.38699481349072,
+   "time_p90": 89.34654692068466
+  },
+  {
+   "stop": 11,
+   "route_index": 9,
+   "scene": "bay_cave_02",
+   "pool": "Surface Water Region",
+   "width": 109.19,
+   "group": "Bay Kelp East",
+   "lure": "standard",
+   "species": [
+    "Laoma",
+    "Lydra",
+    "Sea Gel",
+    "Sorsha"
+   ],
+   "fished_share": 1.0,
+   "bites_mean": 6.0966,
+   "time_mean": 88.9323553619514,
+   "time_p90": 127.46887179412624
+  },
+  {
+   "stop": 12,
+   "route_index": 10,
+   "scene": "bay_treasure_island",
+   "pool": "Surface Water Region",
+   "width": 5251.97,
+   "group": "Bay Treasure Island",
+   "lure": "standard",
+   "species": [
+    "Red Grendis"
+   ],
+   "fished_share": 0.3944,
+   "bites_mean": 0.5858,
+   "time_mean": 8.18126469664432,
+   "time_p90": 25.480799521837376
+  },
+  {
+   "stop": 19,
+   "route_index": 16,
+   "scene": "dust_02",
+   "pool": "Surface Water Region",
+   "width": 67.06,
+   "group": "Swamp Sinners Low",
+   "lure": "standard",
+   "species": [
+    "Mucklip"
+   ],
+   "fished_share": 1.0,
+   "bites_mean": 2.874,
+   "time_mean": 39.82207221465904,
+   "time_p90": 79.73499910587479
+  },
+  {
+   "stop": 21,
+   "route_index": 18,
+   "scene": "shellwood_04b",
+   "pool": "Surface Water Region",
+   "width": 119.21,
+   "group": "Shellwood Low",
+   "lure": "standard",
+   "species": [
+    "Mandara",
+    "Pondpollo"
+   ],
+   "fished_share": 1.0,
+   "bites_mean": 4.9172,
+   "time_mean": 68.6582365755674,
+   "time_p90": 117.00012355613217
+  },
+  {
+   "stop": 22,
+   "route_index": 19,
+   "scene": "weave_03",
+   "pool": "Surface Water Region (1)",
+   "width": 45.65,
+   "group": "Moss Weave Low",
+   "lure": "standard",
+   "species": [
+    "Pendralin",
+    "Servitor Lis"
+   ],
+   "fished_share": 1.0,
+   "bites_mean": 3.197,
+   "time_mean": 45.396450217207224,
+   "time_p90": 74.32879783448583
+  },
+  {
+   "stop": 23,
+   "route_index": 20,
+   "scene": "shadow_13",
+   "pool": "Surface Water Region",
+   "width": 415.81,
+   "group": "Swamp Bilewater Pens",
+   "lure": "standard",
+   "species": [
+    "Scradlug"
+   ],
+   "fished_share": 1.0,
+   "bites_mean": 1.5484,
+   "time_mean": 21.352812962822203,
+   "time_p90": 38.836502616415
+  },
+  {
+   "stop": 26,
+   "route_index": 22,
+   "scene": "shadow_18",
+   "pool": "Surface Water Region",
+   "width": 179.18,
+   "group": "Swamp Bilewater High",
+   "lure": "standard",
+   "species": [
+    "Squittle"
+   ],
+   "fished_share": 1.0,
+   "bites_mean": 2.5448,
+   "time_mean": 35.5610295871985,
+   "time_p90": 71.01295387011584
+  },
+  {
+   "stop": 27,
+   "route_index": 23,
+   "scene": "greymoor_08",
+   "pool": "Surface Water Region",
+   "width": 54.82,
+   "group": "Greymoor Low",
+   "lure": "standard",
+   "species": [
+    "Greyleaf",
+    "Raggle"
+   ],
+   "fished_share": 1.0,
+   "bites_mean": 4.2792,
+   "time_mean": 60.55923609729591,
+   "time_p90": 99.75348230938678
+  },
+  {
+   "stop": 28,
+   "route_index": 24,
+   "scene": "wisp_02",
+   "pool": "Surface Water Region",
+   "width": 61.2,
+   "group": "Greymoor Wisp",
+   "lure": "standard",
+   "species": [
+    "Ooglig",
+    "Scutter"
+   ],
+   "fished_share": 1.0,
+   "bites_mean": 2.5708,
+   "time_mean": 37.95201289713893,
+   "time_p90": 70.03537156838664
+  },
+  {
+   "stop": 29,
+   "route_index": 25,
+   "scene": "slab_03",
+   "pool": "Surface Water Region",
+   "width": 32.69,
+   "group": "Slab",
+   "lure": "standard",
+   "species": [
+    "Crust Urchin"
+   ],
+   "fished_share": 1.0,
+   "bites_mean": 2.2664,
+   "time_mean": 32.151778875296756,
+   "time_p90": 62.478602726676776
+  },
+  {
+   "stop": 31,
+   "route_index": 27,
+   "scene": "hang_09",
+   "pool": "Surface Water Region",
+   "width": 67.06,
+   "group": "Citadel Towers High",
+   "lure": "standard",
+   "species": [
+    "Engel",
+    "Gildspindle"
+   ],
+   "fished_share": 1.0,
+   "bites_mean": 5.212,
+   "time_mean": 71.27729083306133,
+   "time_p90": 112.76413421122638
+  },
+  {
+   "stop": 32,
+   "route_index": 28,
+   "scene": "aqueduct_03",
+   "pool": "Surface Water Region",
+   "width": 291.37,
+   "group": "Swamp Aqueduct Low",
+   "lure": "standard",
+   "species": [
+    "Golsac",
+    "Gorrag",
+    "Morg",
+    "Spit Squittle"
+   ],
+   "fished_share": 1.0,
+   "bites_mean": 7.1164,
+   "time_mean": 102.0111348457291,
+   "time_p90": 157.5311556570477
+  },
+  {
+   "stop": 34,
+   "route_index": 29,
+   "scene": "aqueduct_05",
+   "pool": "Surface Water Region NoFleaGames",
+   "width": 138.99,
+   "group": "White Lake",
+   "lure": "standard",
+   "species": [
+    "Fleur"
+   ],
+   "fished_share": 1.0,
+   "bites_mean": 1.8725,
+   "time_mean": 27.599818119960638,
+   "time_p90": 51.64780912427198
+  },
+  {
+   "stop": 35,
+   "route_index": 30,
+   "scene": "bay_05",
+   "pool": "Surface Water Region",
+   "width": 55.58,
+   "group": "White Lake Descent",
+   "lure": "standard",
+   "species": [
+    "Floonid",
+    "Whitewing"
+   ],
+   "fished_share": 0.671,
+   "bites_mean": 1.7486,
+   "time_mean": 25.461053315024433,
+   "time_p90": 64.56722699489303
+  }
+ ],
+ "skipped": [],
+ "unplanned": [
+  {
+   "species": "Splinterswim",
+   "rooms": [
+    "#18 shellwood_19",
+    "#19 shellwood_04b (fished)"
+   ],
+   "luck": 0.328
+  },
+  {
+   "species": "Squarb",
+   "rooms": [
+    "#24 greymoor_08 (fished)"
+   ],
+   "luck": 0.1464
+  }
+ ],
+ "skip": [
+  {
+   "species": "Golsac",
+   "route_index": 28,
+   "scene": "aqueduct_03",
+   "saved": 12.503182338500665
+  },
+  {
+   "species": "Engel",
+   "route_index": 27,
+   "scene": "hang_09",
+   "saved": 9.791144637961452
+  },
+  {
+   "species": "Mandara",
+   "route_index": 18,
+   "scene": "shellwood_04b",
+   "saved": 8.726254412432922
+  },
+  {
+   "species": "Greyleaf",
+   "route_index": 23,
+   "scene": "greymoor_08",
+   "saved": 8.382611543251642
+  },
+  {
+   "species": "Mucklip",
+   "route_index": 16,
+   "scene": "dust_02",
+   "saved": 7.897762386592603
+  },
+  {
+   "species": "Pod Hermit",
+   "route_index": 2,
+   "scene": "bay_island_test",
+   "saved": 7.613145099764665
+  },
+  {
+   "species": "Spindlefin",
+   "route_index": 5,
+   "scene": "bay_island_pillars",
+   "saved": 5.455242066461096
+  },
+  {
+   "species": "Gildspindle",
+   "route_index": 27,
+   "scene": "hang_09",
+   "saved": 5.168729633652106
+  },
+  {
+   "species": "Crust Urchin",
+   "route_index": 25,
+   "scene": "slab_03",
+   "saved": 4.115754034097108
+  },
+  {
+   "species": "Gorrag",
+   "route_index": 28,
+   "scene": "aqueduct_03",
+   "saved": 3.3708277231656893
+  },
+  {
+   "species": "Ooglig",
+   "route_index": 24,
+   "scene": "wisp_02",
+   "saved": 3.2885149623695042
+  },
+  {
+   "species": "Sea Gel",
+   "route_index": 9,
+   "scene": "bay_cave_02",
+   "saved": 2.881208534731286
+  },
+  {
+   "species": "Cone Hermit",
+   "route_index": 2,
+   "scene": "bay_island_test",
+   "saved": 2.744642907090906
+  },
+  {
+   "species": "Scutter",
+   "route_index": 24,
+   "scene": "wisp_02",
+   "saved": 2.6048367201645988
+  },
+  {
+   "species": "Morg",
+   "route_index": 28,
+   "scene": "aqueduct_03",
+   "saved": 2.156252382189109
+  },
+  {
+   "species": "Cuegong",
+   "route_index": 5,
+   "scene": "bay_island_pillars",
+   "saved": 1.873498121354146
+  },
+  {
+   "species": "Pendralin",
+   "route_index": 19,
+   "scene": "weave_03",
+   "saved": 1.5316973704985912
+  },
+  {
+   "species": "Raggle",
+   "route_index": 23,
+   "scene": "greymoor_08",
+   "saved": 1.2853450159385602
+  },
+  {
+   "species": "Sorsha",
+   "route_index": 9,
+   "scene": "bay_cave_02",
+   "saved": 0.590851118499927
+  },
+  {
+   "species": "Spit Squittle",
+   "route_index": 28,
+   "scene": "aqueduct_03",
+   "saved": 0.47746798127059265
+  },
+  {
+   "species": "Sea Criggle",
+   "route_index": 1,
+   "scene": "bay_island_clam",
+   "saved": 0.4262810706950404
+  },
+  {
+   "species": "Salt Urchin",
+   "route_index": 4,
+   "scene": "bay_island_tavern",
+   "saved": 0.25058611393467345
+  },
+  {
+   "species": "Lydra",
+   "route_index": 9,
+   "scene": "bay_cave_02",
+   "saved": 0.12126351256074486
+  },
+  {
+   "species": "Floonid",
+   "route_index": 30,
+   "scene": "bay_05",
+   "saved": 0.0
+  },
+  {
+   "species": "Whitewing",
+   "route_index": 30,
+   "scene": "bay_05",
+   "saved": 0.0
+  },
+  {
+   "species": "Laoma",
+   "route_index": 9,
+   "scene": "bay_cave_02",
+   "saved": -0.0635106148140494
+  },
+  {
+   "species": "Slig",
+   "route_index": 4,
+   "scene": "bay_island_tavern",
+   "saved": -0.3699167191483639
+  },
+  {
+   "species": "Pondpollo",
+   "route_index": 18,
+   "scene": "shellwood_04b",
+   "saved": -0.47873664421047124
+  },
+  {
+   "species": "Shell Hermit",
+   "route_index": 2,
+   "scene": "bay_island_test",
+   "saved": -0.8552113889918473
+  },
+  {
+   "species": "Servitor Lis",
+   "route_index": 19,
+   "scene": "weave_03",
+   "saved": -1.2133826647111619
+  },
+  {
+   "species": "Fleur",
+   "route_index": 29,
+   "scene": "aqueduct_05",
+   "saved": -1.7447631158097465
+  },
+  {
+   "species": "Squibble",
+   "route_index": 0,
+   "scene": "bay_mansion",
+   "saved": -1.7666551454281034
+  },
+  {
+   "species": "Flinnlin",
+   "route_index": 0,
+   "scene": "bay_mansion",
+   "saved": -2.472662084669537
+  },
+  {
+   "species": "Red Grendis",
+   "route_index": 10,
+   "scene": "bay_treasure_island",
+   "saved": -2.606896080407978
+  },
+  {
+   "species": "Squittle",
+   "route_index": 22,
+   "scene": "shadow_18",
+   "saved": -3.571816070762111
+  },
+  {
+   "species": "Scradlug",
+   "route_index": 20,
+   "scene": "shadow_13",
+   "saved": -5.49338156084923
+  }
+ ],
+ "histogram": {
+  "counts": [
+   1,
+   0,
+   16,
+   28,
+   48,
+   116,
+   207,
+   335,
+   464,
+   665,
+   844,
+   955,
+   1011,
+   1038,
+   956,
+   852,
+   735,
+   545,
+   400,
+   275,
+   192,
+   127,
+   82,
+   51,
+   25,
+   18,
+   7,
+   5,
+   1,
+   1
+  ],
+  "edges": [
+   574.2334300217876,
+   600.4954641929763,
+   626.757498364165,
+   653.0195325353538,
+   679.2815667065425,
+   705.5436008777313,
+   731.80563504892,
+   758.0676692201087,
+   784.3297033912975,
+   810.5917375624862,
+   836.8537717336749,
+   863.1158059048636,
+   889.3778400760523,
+   915.6398742472411,
+   941.9019084184297,
+   968.1639425896185,
+   994.4259767608072,
+   1020.6880109319959,
+   1046.9500451031847,
+   1073.2120792743733,
+   1099.4741134455621,
+   1125.7361476167507,
+   1151.9981817879395,
+   1178.2602159591283,
+   1204.522250130317,
+   1230.7842843015057,
+   1257.0463184726946,
+   1283.3083526438832,
+   1309.5703868150717,
+   1335.8324209862606,
+   1362.0944551574494
+  ]
+ }
+}
