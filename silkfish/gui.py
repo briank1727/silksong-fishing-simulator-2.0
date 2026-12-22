@@ -10,7 +10,7 @@ from tkinter import filedialog, messagebox, ttk
 import numpy as np
 
 from .gamedata import LURES, ROOT, GameData, norm
-from .optimize import optimize, report
+from .optimize import optimize, report, skip_savings, unplanned
 from .route import ACCURACIES, OBJECTIVES, Infeasible, Route, RouteError, Stop, is_excluded, resolve, validate
 
 ROUTES = os.path.join(ROOT, 'routes')
@@ -152,32 +152,56 @@ class App(ttk.Frame):
     def _build_results_tab(self, tab):
         self.totals_var = tk.StringVar(value='Run the optimizer to see a plan.')
         ttk.Label(tab, textvariable=self.totals_var, font=('TkDefaultFont', 10, 'bold'), wraplength=1100).pack(anchor='w')
+        top = ttk.Frame(tab)
+        top.pack(fill='x')
         cols = ('stat', 'time', 'seconds', 'casts')
-        self.stats_tree = ttk.Treeview(tab, columns=cols, show='headings', height=len(OBJECTIVES), selectmode='none')
+        self.stats_tree = ttk.Treeview(top, columns=cols, show='headings', height=len(OBJECTIVES), selectmode='none')
         for c, head, w in zip(cols, ('Statistic', 'Total time', 'Seconds', 'Casts'), (110, 100, 90, 80)):
             self.stats_tree.heading(c, text=head)
             self.stats_tree.column(c, width=w, anchor='w', stretch=False)
         self.stats_tree.tag_configure('goal', font=('TkDefaultFont', 9, 'bold'))
-        self.stats_tree.pack(anchor='w', pady=4)
+        self.stats_tree.pack(side='left', anchor='n', pady=4)
+        self.canvas = tk.Canvas(top, height=140, background='white', highlightthickness=0)
+        self.canvas.pack(side='left', fill='x', expand=True, padx=(8, 0), pady=4)
+        self.canvas.bind('<Configure>', lambda e: self._histogram())
         cols = ('#', 'scene', 'pool', 'width', 'group', 'catch', 'fished', 'bites', 'mean s', 'p90 s')
-        self.res_tree = ttk.Treeview(tab, columns=cols, show='headings', height=14)
+        self.res_tree = ttk.Treeview(tab, columns=cols, show='headings', height=10)
         for c, w in zip(cols, (40, 150, 260, 70, 200, 220, 60, 55, 60, 60)):
             self.res_tree.heading(c, text=c.title() if c[0].isalpha() and ' ' not in c else c)
             self.res_tree.column(c, width=w, stretch=c == 'catch', anchor='w')
         self.res_tree.pack(fill='both', expand=True, pady=4)
         ttk.Label(tab, text='Fished = share of runs that fish this stop (others caught its species earlier or already '
                             'had 36). Times are over successful runs.').pack(anchor='w')
+        extras = ttk.Frame(tab)
+        extras.pack(fill='both', expand=True, pady=4)
+        self.unplanned_tree = self._side_table(
+            extras, 'Fish you could catch but the plan skips', (('fish', 'Fish', 150), ('luck', 'Caught by luck', 105),
+                                                                ('rooms', 'Rooms on your route', 330)))
+        self.skip_tree = self._side_table(
+            extras, 'After a lucky fish: skip the top-ranked one still ahead',
+            (('rank', 'Rank', 45), ('fish', 'Fish', 150), ('stop', 'Stop', 190), ('saved', 'Saves', 80)))
         box = ttk.Frame(tab)
         box.pack(fill='x')
-        self.skipped_text = tk.Text(box, height=1, wrap='word', foreground='#a33', relief='flat',
+        self.skipped_text = tk.Text(box, height=1, wrap='word', foreground='#a33', relief='flat', font='TkDefaultFont',
                                     background=ttk.Style().lookup('TFrame', 'background'), state='disabled')
         scroll = ttk.Scrollbar(box, command=self.skipped_text.yview)
         self.skipped_text['yscrollcommand'] = scroll.set
         scroll.pack(side='right', fill='y')
         self.skipped_text.pack(side='left', fill='x', expand=True)
-        self.canvas = tk.Canvas(tab, height=190, background='white', highlightthickness=0)
-        self.canvas.pack(fill='x', pady=4)
-        self.canvas.bind('<Configure>', lambda e: self._histogram())
+
+    @staticmethod
+    def _side_table(parent, title, cols):
+        frame = ttk.LabelFrame(parent, text=title, padding=4)
+        frame.pack(side='left', fill='both', expand=True, padx=(0, 6))
+        tree = ttk.Treeview(frame, columns=[c for c, _, _ in cols], show='headings', height=6, selectmode='none')
+        for c, head, w in cols:
+            tree.heading(c, text=head)
+            tree.column(c, width=w, anchor='w', stretch=c in ('rooms', 'stop'))
+        bar = ttk.Scrollbar(frame, command=tree.yview)
+        tree['yscrollcommand'] = bar.set
+        bar.pack(side='right', fill='y')
+        tree.pack(side='left', fill='both', expand=True)
+        return tree
 
     # ---------- route table ----------
     def _selected(self):
@@ -432,7 +456,9 @@ class App(ttk.Frame):
         try:
             out = optimize(stops, self.data, objective, min_success, accuracy, preset=self.preset,
                            progress=lambda f, s: self.queue.put(('progress', f, s)))
-            self.queue.put(('done', stops, skipped, out, objective, min_success))
+            self.queue.put(('progress', 1.0, 0))
+            extra = (unplanned(stops, self.data, out), skip_savings(stops, self.data, out, objective))
+            self.queue.put(('done', stops, skipped, out, objective, min_success, *extra))
         except Infeasible as e:
             self.queue.put(('error', 'Not enough species', str(e)))
         except Exception:  # surface anything unexpected instead of dying silently in the thread
@@ -444,7 +470,7 @@ class App(ttk.Frame):
             msg = self.queue.get_nowait()
             if msg[0] == 'progress':
                 self.progress['value'] = msg[1] * 100
-                self.status.set('Checking the best plans…' if msg[1] >= 1 else f'Searching… best so far {mmss(msg[2])}')
+                self.status.set('Checking the best plans and ranking fish to skip…' if msg[1] >= 1 else f'Searching… best so far {mmss(msg[2])}')
             elif msg[0] == 'done':
                 self._show_results(*msg[1:])
                 finished = True
@@ -459,7 +485,7 @@ class App(ttk.Frame):
             self.after(100, self._poll)
 
     # ---------- results ----------
-    def _show_results(self, stops, skipped, out, objective, min_success):
+    def _show_results(self, stops, skipped, out, objective, min_success, unplanned_rows, skip_rows):
         r = out.result
         text = f'Success {r.success_rate:.1%}   ·   {len(set(out.plan.values()))} stops   ·   ' \
                f'{r.time_per_cast():.1f} s per cast   ·   {out.evaluations} plans searched'
@@ -484,6 +510,14 @@ class App(ttk.Frame):
         t.delete('1.0', 'end')
         t.insert('1.0', '\n'.join(lines))
         t.configure(state='disabled')
+        self.unplanned_tree.delete(*self.unplanned_tree.get_children())
+        for row in unplanned_rows:
+            self.unplanned_tree.insert('', 'end', values=(row['species'], f"{row['luck']:.0%}", ', '.join(row['rooms'])))
+        self.skip_tree.delete(*self.skip_tree.get_children())
+        for n, row in enumerate(skip_rows, 1):
+            self.skip_tree.insert('', 'end', values=(n, row['species'], f"#{row['route_index'] + 1} {row['scene']}",
+                                                     f"{row['saved']:.0f} s"))
+        self.skip_tree.heading('saved', text=f'Saves ({objective})')
         self.hist_data = (r.total[r.success], r.stat('mean'), r.stat('p90'))
         self._histogram()
         self.tabs.select(self.results_tab)

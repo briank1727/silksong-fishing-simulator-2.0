@@ -211,3 +211,34 @@ def report(stops, outcome):
             'time_p90': float(np.percentile(secs, 90)) if secs.size else 0.0,
         })
     return rows
+
+
+def unplanned(stops, data, outcome):
+    """Species the route can give that the plan doesn't target: the stops that have them (with route number), and how
+    often a successful run catches them anyway by luck."""
+    res, fished = outcome.result, set(outcome.plan.values())
+    ok = res.success
+    rows = []
+    for sp in sorted(frozenset().union(*(s.species for s in stops)) - set(outcome.plan)):
+        rooms = [f"#{s.route_index + 1} {s.scene}" + (' (fished)' if k in fished else '')
+                 for k, s in enumerate(stops) if sp in s.species]
+        luck = float(res.caught[ok, data.species.index(sp)].mean()) if ok.any() else 0.0
+        rows.append({'species': sp, 'rooms': list(dict.fromkeys(rooms)), 'luck': luck})
+    return sorted(rows, key=lambda r: (-r['luck'], r['species']))
+
+
+SKIP_SIMS = 1000  # shortcut: one batch of 37 plans x 1000 runs; raise it if the skip ranking looks noisy
+
+
+def skip_savings(stops, data, outcome, objective, n_sims=SKIP_SIMS, seed=7):
+    """After one lucky unplanned catch you need only TARGET - 1 planned species. Carrying on with the plan then stops
+    at 36, dropping whatever comes last. For each planned species: time saved (by `objective`) by deliberately
+    skipping it instead. All options share one batch, so they're compared on the same luck."""
+    plan = outcome.plan
+    names = sorted(plan, key=lambda sp: (plan[sp], sp))
+    ev = Evaluator(stops, data, n_sims, seed, target=TARGET - 1)  # the bonus fish already counts toward 36
+    keep, *skips = ev.run_many([plan] + [{k: v for k, v in plan.items() if k != sp} for sp in names])
+    base = keep.stat(objective)
+    rows = [{'species': sp, 'route_index': stops[plan[sp]].route_index, 'scene': stops[plan[sp]].scene,
+             'saved': base - r.stat(objective)} for sp, r in zip(names, skips)]
+    return sorted(rows, key=lambda r: -r['saved'])

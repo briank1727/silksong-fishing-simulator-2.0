@@ -66,3 +66,17 @@ def test_infeasible_route_is_refused():
     stops = resolve(Route([Stop('shellwood_01')]), DATA)[0]
     with pytest.raises(Infeasible):
         optimize(stops, DATA, preset=Preset(10, 0.1, 1, 10))
+
+
+def test_unplanned_and_skip_ranking():
+    from silkfish.optimize import skip_savings, unplanned
+    out = optimize(STOPS, DATA, preset=Preset(sims=40, seconds=0.5, restarts=1, final_sims=500))
+    rows = unplanned(STOPS, DATA, out)
+    reachable = frozenset().union(*(s.species for s in STOPS))
+    assert {r['species'] for r in rows} == reachable - set(out.plan)
+    assert all(0 <= r['luck'] <= 1 and r['rooms'] for r in rows)
+    assert [r['luck'] for r in rows] == sorted((r['luck'] for r in rows), reverse=True)
+    skip = skip_savings(STOPS, DATA, out, 'mean', n_sims=300)
+    assert sorted(r['species'] for r in skip) == sorted(out.plan)
+    assert [r['saved'] for r in skip] == sorted((r['saved'] for r in skip), reverse=True)
+    assert skip[0]['saved'] > 0  # some species is worth skipping over just dropping the last one

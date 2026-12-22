@@ -108,6 +108,8 @@ When you play it:
   - per fished stop: chosen pool (object name and width), group, species to catch, the share of runs that fish it, expected bites, mean and P90 time in seconds;
   - route totals in m:ss: success rate, mean, P75, P90 and P95;
   - casts per run at the mean, P75, P90 and P95 (each its own statistic of the cast counts), and the average time per cast;
+  - **fish you could catch but the plan skips:** species the route can give with its loadouts that aren't targeted, how often a successful run catches each one anyway by luck, and the route stops that have it ("(fished)" marks stops the plan fishes);
+  - **fish to skip after a lucky catch:** with one unplanned fish in hand you need only 35 planned ones. Carrying on with the plan stops at 36, which drops whatever comes last. The table ranks each planned species by how much time deliberately skipping it saves compared with that, using the goal metric. All options are simulated in one batch of 1,000 runs on the same luck. Skip the highest-ranked species whose stop is still ahead. A negative saving means skipping it is worse than carrying on;
   - every stop with no usable pool, and why (up to 4 lines, then it scrolls);
   - a histogram of total time with the mean and P90 marked, drawn on a Tk canvas, so matplotlib isn't needed.
 - **Save and load** routes as JSON. Closing the window, **New** and **Open** ask *Save changes?* (Yes / No / Cancel) when the route or its settings changed since the last save.

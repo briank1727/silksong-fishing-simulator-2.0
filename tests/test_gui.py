@@ -124,6 +124,8 @@ def test_run_shows_results_and_skipped_scenes(app):
     assert 'width' not in first[2] and float(first[3]) > 0  # pool name and width in separate columns
     assert 'Success' in app.totals_var.get()
     assert 's per cast' in app.totals_var.get()
+    assert app.unplanned_tree.get_children() and app.skip_tree.get_children()
+    assert app.skip_tree.item(app.skip_tree.get_children()[0], 'values')[0] == '1'
     rows = [app.stats_tree.item(i, 'values') for i in app.stats_tree.get_children()]
     assert [r[0] for r in rows] == ['Mean  (goal)', 'P75', 'P90', 'P95']  # goal defaults to mean
     assert all(':' in r[1] and r[2].isdigit() and r[3].isdigit() for r in rows)

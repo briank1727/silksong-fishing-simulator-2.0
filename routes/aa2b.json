@@ -240,6 +240,22 @@
    "excluded_pools": []
   },
   {
+   "scene": "weave_07",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "weave_03",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
    "scene": "shadow_11",
    "lure": "standard",
    "tools": [
