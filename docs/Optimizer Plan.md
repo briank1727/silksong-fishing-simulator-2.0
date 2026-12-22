@@ -31,10 +31,10 @@ Each stop has:
 - `tools`: any of Magnetite Dice, Deep Pearl, Volt Filament, Memory Crystal, Druid's Eye, Druid's Eyes, Weavelight, Wreath of Purity. These are the only tools that change fishing.
 - `excluded_pools`: pools the user marks as out of bounds.
 
-Only scenes the user lists are considered. Routes are saved as JSON in `routes/`:
+Only scenes the user lists are considered. Routes are saved as JSON in `routes/`. A route file holds only the stops. Older files that also hold `objective`, `accuracy` and `min_success` still open; those fields are ignored.
 
 ```json
-{"version": 1, "objective": "mean", "accuracy": "normal", "min_success": 0.95,
+{"version": 1,
  "stops": [{"scene": "shellwood_01", "lure": "standard",
             "tools": ["Magnetite Dice"], "excluded_pools": []}]}
 ```
@@ -103,7 +103,7 @@ When you play it:
 - **Route table:** one row per stop showing #, scene, lure and tools. Find rooms with the search box: it matches scene name, area, catch table or fish, and several words must all match (e.g. `greymoor raggle`). The list marks rooms already in the route with ✓ and rooms where nothing can be caught with *(no fishing)*. Double-click, Enter or **Add** adds the picked rooms (ctrl- or shift-click picks several). Remove (or the Delete key), and move up or down. A new stop goes after the selected row and copies that row's loadout.
 - **Mass editing:** select several rows (shift- or ctrl-click), set the lure and tick tools, then **Apply to selected**. **Fill down** copies the selected row's loadout to every row below it.
 - **Pool panel:** for the selected row, list the scene's pools with their width and group, and say why a pool can't be fished with that row's lure. Untick a pool to mark it out of bounds.
-- **Settings:** objective, accuracy and minimum success rate, then **Run**. The optimizer runs in a background thread with a progress bar.
+- **Settings:** objective, accuracy and minimum success rate, then **Run**. These are app settings, not part of the route. They're saved to `settings.json` in the repo folder whenever they change and restored on the next launch. A missing, corrupt or invalid value falls back to its default (mean, normal, 95%). Changing a setting doesn't count as an unsaved route change. The optimizer runs in a background thread with a progress bar.
 - **Results:**
   - per fished stop: chosen pool (object name and width), group, species to catch, the share of runs that fish it, expected bites, mean and P90 time in seconds;
   - route totals in m:ss: success rate, mean, P75, P90 and P95;

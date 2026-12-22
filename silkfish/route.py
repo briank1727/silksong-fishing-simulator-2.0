@@ -28,9 +28,6 @@ class Stop:
 @dataclass
 class Route:
     stops: list = field(default_factory=list)
-    objective: str = 'mean'
-    accuracy: str = 'normal'
-    min_success: float = 0.95
 
     def to_dict(self):
         return {'version': VERSION, **asdict(self)}
@@ -41,7 +38,7 @@ class Route:
             raise RouteError(f"Unsupported route version {d.get('version')!r}; expected {VERSION}.")
         try:
             stops = [Stop(**s) for s in d.get('stops', [])]
-            route = cls(stops, d.get('objective', 'mean'), d.get('accuracy', 'normal'), float(d.get('min_success', 0.95)))
+            route = cls(stops)  # older files also hold objective/accuracy/min_success: now app settings, ignored
         except (TypeError, ValueError) as e:
             raise RouteError(f'Malformed route: {e}') from e
         validate(route, data)
@@ -64,12 +61,6 @@ class Route:
 def validate(route, data):
     """Raise RouteError listing every problem; also rewrites tool names to their canonical spelling."""
     errors, seen = [], set()
-    if route.objective not in OBJECTIVES:
-        errors.append(f'objective must be one of {", ".join(OBJECTIVES)}')
-    if route.accuracy not in ACCURACIES:
-        errors.append(f'accuracy must be one of {", ".join(ACCURACIES)}')
-    if not 0 < route.min_success <= 1:
-        errors.append('min_success must be above 0 and at most 1')
     for n, s in enumerate(route.stops, 1):
         if s.scene not in data.scenes:
             errors.append(f'stop {n}: unknown scene {s.scene!r}')

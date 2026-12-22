@@ -23,9 +23,9 @@ def root():
 
 
 @pytest.fixture
-def app(root):
+def app(root, tmp_path):
     from silkfish.gui import App
-    a = App(root, DATA)
+    a = App(root, DATA, settings_path=str(tmp_path / 'settings.json'))  # never touch the real settings file
     yield a
     a.destroy()
 
@@ -83,32 +83,49 @@ def test_move_remove_and_pool_toggle(app):
     assert [s.scene for s in app.route.stops] == ['bay_cave_05', 'dock_02']
 
 
-def test_save_and_settings_roundtrip(app, tmp_path):
+def test_route_save_roundtrip(app, tmp_path):
     add(app, 'shellwood_01')
-    app.obj_var.set('p90')
-    app.min_var.set(90)
     app.path = str(tmp_path / 'r.json')
     app._save()
-    loaded = Route.load(app.path, DATA)
-    assert (loaded.objective, loaded.min_success, loaded.stops[0].scene) == ('p90', 0.9, 'shellwood_01')
+    assert Route.load(app.path, DATA).stops[0].scene == 'shellwood_01'
+
+
+def test_settings_are_remembered_across_sessions(app, root):
+    from silkfish.gui import App, load_settings
+    app.obj_var.set('p90')
+    app.acc_var.set('fast')
+    app.min_var.set(90)
+    assert load_settings(app.settings_path) == {'objective': 'p90', 'accuracy': 'fast', 'min_success': 0.9}
+    again = App(root, DATA, settings_path=app.settings_path)  # next launch
+    assert (again.obj_var.get(), again.acc_var.get(), again.min_var.get()) == ('p90', 'fast', 90)
+    again.destroy()
+
+
+def test_bad_settings_file_falls_back_to_defaults(tmp_path):
+    from silkfish.gui import DEFAULTS, load_settings
+    p = tmp_path / 's.json'
+    assert load_settings(str(p)) == DEFAULTS  # missing
+    p.write_text('{oops')
+    assert load_settings(str(p)) == DEFAULTS  # corrupt
+    p.write_text('{"objective": "median", "accuracy": "fast", "min_success": 7}')
+    assert load_settings(str(p)) == dict(DEFAULTS, accuracy='fast')  # only the valid value kept
 
 
 def test_run_shows_results_and_skipped_scenes(app):
     water = [sc for sc, ps in DATA.scenes.items() if all(p['kind'] == 'water' for p in ps)]
     app.route = Route([Stop(sc) for sc in water] + [Stop('dock_02')])  # dock_02 needs the Lava Lure
     app.preset = Preset(sims=40, seconds=0.5, restarts=1, final_sims=300)
-    app._sync_settings()
-    r = app.route
     from silkfish.route import resolve
-    stops, skipped = resolve(r, DATA)
-    app._work(stops, skipped, r.objective, r.min_success, r.accuracy)  # synchronously, instead of the thread
+    stops, skipped = resolve(app.route, DATA)
+    s = app._settings()
+    app._work(stops, skipped, s['objective'], s['min_success'], s['accuracy'])  # synchronously, not in the thread
     app._poll()
     first = app.res_tree.item(app.res_tree.get_children()[0], 'values')
     assert 'width' not in first[2] and float(first[3]) > 0  # pool name and width in separate columns
     assert 'Success' in app.totals_var.get()
     assert 's per cast' in app.totals_var.get()
     rows = [app.stats_tree.item(i, 'values') for i in app.stats_tree.get_children()]
-    assert [r[0] for r in rows] == ['Mean  (goal)', 'P75', 'P90', 'P95']  # route objective defaults to mean
+    assert [r[0] for r in rows] == ['Mean  (goal)', 'P75', 'P90', 'P95']  # goal defaults to mean
     assert all(':' in r[1] and r[2].isdigit() and r[3].isdigit() for r in rows)
     skipped_text = app.skipped_text.get('1.0', 'end')
     assert 'dock_02' in skipped_text and 'Lava Lure' in skipped_text
@@ -169,15 +186,11 @@ def test_close_with_changes_yes_saves_first(app, closing, tmp_path):
     assert closed and Route.load(app.path, DATA).stops[0].scene == 'shellwood_01'
 
 
-def test_settings_change_counts_as_unsaved(app, closing, tmp_path):
-    closed, answer = closing
+def test_settings_change_is_not_a_route_change(app, closing):
+    closed, _ = closing
     app.obj_var.set('p95')
-    answer(None)
-    app._close()
-    assert not closed
-    app.path = str(tmp_path / 'r.json')
-    app._save()
-    app._close()   # saved, so no question
+    app.min_var.set(80)
+    app._close()   # settings are saved on their own, so no question
     assert closed
 
 

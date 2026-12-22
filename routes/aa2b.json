@@ -10,6 +10,14 @@
    "excluded_pools": []
   },
   {
+   "scene": "bay_island_clam",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
    "scene": "bay_island_test",
    "lure": "standard",
    "tools": [
@@ -367,8 +375,5 @@
    ],
    "excluded_pools": []
   }
- ],
- "objective": "mean",
- "accuracy": "accurate",
- "min_success": 0.95
+ ]
 }

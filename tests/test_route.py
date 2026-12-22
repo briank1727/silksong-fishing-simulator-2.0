@@ -70,22 +70,27 @@ def test_feasibility():
 
 
 def test_save_load_roundtrip(tmp_path):
-    route = Route([Stop('shellwood_01', 'standard', ["Druid's Eye", 'magnetite dice'])], 'p90', 'fast', 0.9)
+    route = Route([Stop('shellwood_01', 'standard', ["Druid's Eye", 'magnetite dice'])])
     path = tmp_path / 'r.json'
     Route.from_dict(route.to_dict(), DATA).save(path)
     loaded = Route.load(path, DATA)
     assert loaded.stops[0].tools == ['Druid\u2019s Eye', 'Magnetite Dice']  # canonical spelling
-    assert (loaded.objective, loaded.accuracy, loaded.min_success) == ('p90', 'fast', 0.9)
+    assert set(route.to_dict()) == {'version', 'stops'}  # goal, accuracy and success % are app settings now
+
+
+def test_older_route_files_with_settings_still_load():
+    old = {'version': 1, 'objective': 'p90', 'accuracy': 'fast', 'min_success': 0.9, 'stops': [{'scene': 'shellwood_01'}]}
+    assert Route.from_dict(old, DATA).stops[0].scene == 'shellwood_01'
 
 
 def test_validation_lists_every_problem():
-    bad = {'version': 1, 'objective': 'median', 'min_success': 1.5,
+    bad = {'version': 1,
            'stops': [{'scene': 'nowhere'}, {'scene': 'shellwood_01', 'lure': 'gold', 'tools': ['Hammer']},
                      {'scene': 'shellwood_01'}]}
     with pytest.raises(RouteError) as e:
         Route.from_dict(bad, DATA)
     msg = str(e.value)
-    for part in ('objective', 'min_success', "unknown scene 'nowhere'", 'lure must be', "unknown tool 'Hammer'",
+    for part in ("unknown scene 'nowhere'", 'lure must be', "unknown tool 'Hammer'",
                  'already in the route'):
         assert part in msg
 

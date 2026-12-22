@@ -14,6 +14,22 @@ from .optimize import optimize, report
 from .route import ACCURACIES, OBJECTIVES, Infeasible, Route, RouteError, Stop, is_excluded, resolve, validate
 
 ROUTES = os.path.join(ROOT, 'routes')
+SETTINGS = os.path.join(ROOT, 'settings.json')
+DEFAULTS = {'objective': 'mean', 'accuracy': 'normal', 'min_success': 0.95}
+
+
+def load_settings(path=SETTINGS):
+    """Remembered goal, accuracy and minimum success; any missing or invalid value falls back to its default."""
+    try:
+        with open(path, encoding='utf-8') as fh:
+            d = json.load(fh)
+    except (OSError, ValueError):
+        d = {}
+    d = d if isinstance(d, dict) else {}
+    ms = d.get('min_success')
+    return {'objective': d.get('objective') if d.get('objective') in OBJECTIVES else DEFAULTS['objective'],
+            'accuracy': d.get('accuracy') if d.get('accuracy') in ACCURACIES else DEFAULTS['accuracy'],
+            'min_success': ms if isinstance(ms, (int, float)) and 0 < ms <= 1 else DEFAULTS['min_success']}
 
 
 def mmss(seconds):
@@ -21,8 +37,9 @@ def mmss(seconds):
 
 
 class App(ttk.Frame):
-    def __init__(self, root, data):
+    def __init__(self, root, data, settings_path=SETTINGS):
         super().__init__(root, padding=6)
+        self.settings_path = settings_path
         self.pack(fill='both', expand=True)
         self.root, self.data = root, data
         self.route, self.path = Route(), None
@@ -33,7 +50,12 @@ class App(ttk.Frame):
         self.scene_index = self._build_scene_index()
         self.matches = []
         self._build()
-        self._load_settings()
+        s = load_settings(settings_path)
+        self.obj_var.set(s['objective'])
+        self.acc_var.set(s['accuracy'])
+        self.min_var.set(round(s['min_success'] * 100))
+        for v in (self.obj_var, self.acc_var, self.min_var):
+            v.trace_add('write', lambda *_: self._save_settings())
         self._refresh_table([])
         self._mark_saved()
         root.protocol('WM_DELETE_WINDOW', self._close)
@@ -303,23 +325,28 @@ class App(ttk.Frame):
         self.tree.item(str(i), values=self._row_values(i))  # not a full refresh: that would rebuild this checkbox
 
     # ---------- files and settings ----------
-    def _load_settings(self):
-        self.obj_var.set(self.route.objective)
-        self.acc_var.set(self.route.accuracy)
-        self.min_var.set(round(self.route.min_success * 100))
-
-    def _sync_settings(self):
-        self.route.objective, self.route.accuracy = self.obj_var.get(), self.acc_var.get()
+    def _settings(self):
+        """Current goal, accuracy and minimum success from the toolbar; ValueError if the success % is invalid."""
         try:
-            self.route.min_success = self.min_var.get() / 100
+            ms = self.min_var.get() / 100
         except tk.TclError:  # spinbox holds non-numbers
-            self.route.min_success = -1  # validate() reports it
+            ms = -1
+        if not 0 < ms <= 1:
+            raise ValueError('Min success % must be a whole number from 1 to 100.')
+        return {'objective': self.obj_var.get(), 'accuracy': self.acc_var.get(), 'min_success': ms}
+
+    def _save_settings(self):
+        try:
+            s = self._settings()
+        except ValueError:
+            return  # mid-typing in the spinbox; saved once it holds a valid number
+        with open(self.settings_path, 'w', encoding='utf-8') as fh:
+            json.dump(s, fh, indent=1)
 
     def _set_title(self):
         self.root.title(f"Silksong fishing route — {os.path.basename(self.path) if self.path else 'untitled'}")
 
     def _snapshot(self):
-        self._sync_settings()
         return json.dumps(self.route.to_dict(), sort_keys=True)
 
     def _mark_saved(self):
@@ -342,7 +369,6 @@ class App(ttk.Frame):
         if not self._confirm_discard('New route'):
             return
         self.route, self.path = Route(), None
-        self._load_settings()
         self._refresh_table([])
         self._mark_saved()
 
@@ -357,13 +383,11 @@ class App(ttk.Frame):
         except (RouteError, OSError) as e:
             return messagebox.showerror('Cannot open route', str(e))
         self.path = path
-        self._load_settings()
         self._refresh_table([])
         self._mark_saved()
         self.status.set(f'Opened {path}.')
 
     def _save(self, ask=False):
-        self._sync_settings()
         try:
             validate(self.route, self.data)
         except RouteError as e:
@@ -386,17 +410,19 @@ class App(ttk.Frame):
     def _run(self):
         if self.worker and self.worker.is_alive():
             return
-        self._sync_settings()
+        try:
+            s = self._settings()
+        except ValueError as e:
+            return messagebox.showerror('Check the settings', str(e))
         try:
             validate(self.route, self.data)
         except RouteError as e:
             return messagebox.showerror('Route has problems', str(e))
         stops, skipped = resolve(self.route, self.data)
-        r = self.route
         self.run_btn.state(['disabled'])
         self.progress['value'] = 0
         self.status.set('Searching…')
-        self.worker = threading.Thread(target=self._work, args=(stops, skipped, r.objective, r.min_success, r.accuracy),
+        self.worker = threading.Thread(target=self._work, args=(stops, skipped, s['objective'], s['min_success'], s['accuracy']),
                                        daemon=True)
         self.worker.start()
         self.after(100, self._poll)
