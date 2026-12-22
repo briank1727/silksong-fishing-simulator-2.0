@@ -1,5 +1,5 @@
 """Extract every fishing pool from the game's scene bundles (needs UnityPy: pip install UnityPy).
-Writes data/pools.json. Run build_fishing_data.py afterwards to regenerate Pools.md.
+Writes data/pools.json. Run build_fishing_data.py afterwards to regenerate docs/pools.csv.
 Usage: python extract_pools.py [StandaloneWindows64 folder]"""
 import glob, hashlib, json, math, os, sys, warnings
 import UnityPy

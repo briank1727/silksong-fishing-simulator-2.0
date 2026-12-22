@@ -12,7 +12,7 @@ The hook and the fight that follows aren't covered: you just mash the button, an
 | [ReelbugSource.cs](../../ExportedProject/Assets/Scripts/Assembly-CSharp/ReelbugSource.cs) | Which catch table a pool uses |
 | [ReelbugGroup.cs](../../ExportedProject/Assets/Scripts/Assembly-CSharp/ReelbugGroup.cs) | The weighted fish roll and the pity system |
 | [Reelbug.cs](../../ExportedProject/Assets/Scripts/Assembly-CSharp/Reelbug.cs) | Per-fish data: difficulty, required lure, tool affinities |
-| [Catch Tables.md](Catch%20Tables.md) | Every catch table's fish, weights and base chances (generated from the ReelbugGroup dumps) |
+| [catch_tables.csv](catch_tables.csv) | Every catch table's fish, weights and base chances (generated from the ReelbugGroup dumps; columns in [Data Files.md](Data%20Files.md)) |
 
 ---
 
@@ -67,7 +67,7 @@ The current lure is `PlayerData.LinecasterToolState` (Check Type, [L1780](../../
 3. **Otherwise, the map zone's default table** ([L69](../../ExportedProject/Assets/Scripts/Assembly-CSharp/ReelbugSource.cs#L69)).
 
 ### 3.2 The weighted roll ([ReelbugGroup.cs](../../ExportedProject/Assets/Scripts/Assembly-CSharp/ReelbugGroup.cs))
-Each fish in a table has a weight. Fish that need a lure you don't have get weight 0 ([L45–52](../../ExportedProject/Assets/Scripts/Assembly-CSharp/ReelbugGroup.cs#L45-L52)). The weights for every table are listed in [Catch Tables.md](Catch%20Tables.md).
+Each fish in a table has a weight. Fish that need a lure you don't have get weight 0 ([L45–52](../../ExportedProject/Assets/Scripts/Assembly-CSharp/ReelbugGroup.cs#L45-L52)). The weights for every table are listed in [catch_tables.csv](catch_tables.csv).
 
 The pick is made by `Probability.GetRandomItemRootByProbability` ([Probability.cs:83](../../ExportedProject/Assets/Scripts/Assembly-CSharp/Probability.cs#L83)), and it has a quirk:
 1. The fish are sorted by weight, lightest first.
@@ -128,7 +128,7 @@ expected rerolls ≈ (1 / p) − 1    where p = lifeblood fish weight / (lifeblo
 
 This is an upper bound, because p grows with each reroll.
 
-**Which lifeblood fish you land.** A failed reroll multiplies every lifeblood fish's weight by the same 1.4, so their ratios to each other never change. The fish you land is therefore picked in proportion to the lifeblood fish's weights alone. [Catch Tables.md](Catch%20Tables.md) lists these as the "Lifeblood Lure" column.
+**Which lifeblood fish you land.** A failed reroll multiplies every lifeblood fish's weight by the same 1.4, so their ratios to each other never change. The fish you land is therefore picked in proportion to the lifeblood fish's weights alone. [catch_tables.csv](catch_tables.csv) lists these as the `chance_lifeblood` column.
 
 ### 3.5 Special results
 - **`NoReelbugs`.** If the fish rolled has the `NoReelbugs` behaviour, the pool is treated as **Depleted** (§4).
@@ -162,7 +162,7 @@ So for a normal pool (not ocean, not a large pool) that starts with **S** fish:
 
 **Large pools** (§4.2) never run out: at 1 fish or fewer they drop to Low instead of Depleted.
 
-Every pool's table, width and fish limit is listed in [Pools.md](Pools.md).
+Every pool's table, width and fish limit is listed in [pools.csv](pools.csv).
 
 ### 4.1 Starting fish count
 The count is rolled by the pool's Corpse Splash FSM when the room loads, but **only if the count is 0**. If a saved count exists (§4.3), it's kept. Lava pools use a shared template (decoded in [Corpse Splash Template.txt](../../FSMDump/Corpse%20Splash%20Template.txt)); water pools have their own copy (decoded in [Corpse Splash Water Region.txt](../../FSMDump/Corpse%20Splash%20Water%20Region.txt)). Both roll the count the same way:
@@ -212,7 +212,7 @@ B = +10  no wall within 10 units left or right of the lure   (actions 8–11)
   − 10   this fish is repelled by one of your equipped tools  (action 15)
 ```
 - **Wall check.** It's measured from the lure with horizontal raycasts. A wall within 3 units is meant to give −20, but that's lost to a bug (§8).
-- **Tool affinity** comes from each fish's `affinityTools` / `disaffinityTools` lists, so B can differ from fish to fish in the same pool. [Fish Index.md](Fish%20Index.md) lists which tools each fish likes or dislikes. For example, four of the five lifeblood fish (Plasmella, Plasmified Gel, Plasmified Squibble, Watertokk) like the Deep Pearl, and Plasmamor likes the Volt Filament.
+- **Tool affinity** comes from each fish's `affinityTools` / `disaffinityTools` lists, so B can differ from fish to fish in the same pool. [fish.csv](fish.csv) lists which tools each fish likes or dislikes. For example, four of the five lifeblood fish (Plasmella, Plasmified Gel, Plasmified Squibble, Watertokk) like the Deep Pearl, and Plasmamor likes the Volt Filament.
 
 ### 5.2 Wait range
 

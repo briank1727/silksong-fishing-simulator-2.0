@@ -2,7 +2,7 @@
 Reads ../FSMDump (catch tables), ../reelbugreferences (fish), ../reelbugs (fish items) and ../toolitems (tools),
 plus the decrypted English text sheets data/EN_*.txt for in-game names.
 Usage: python build_fishing_data.py"""
-import glob, html, json, os, random, re
+import csv, glob, html, json, os, random, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)  # the repo folder: data/ and docs/ live here
@@ -184,56 +184,47 @@ def is_large(pool):
     return pool['kind'] == 'water' and min(max(pool['width'], 5.0), 100.0) > 30
 
 
+def write_csv(name, header, rows):
+    with open(os.path.join(ROOT, 'docs', name), 'w', encoding='utf-8', newline='') as fh:
+        w = csv.writer(fh)
+        w.writerow(header)
+        w.writerows(rows)
+
+
+def no_fishing_reason(p):
+    reasons = []
+    if p['rejects_lure']:
+        reasons.append('rejects the lure')
+    if p['blocked_by']:
+        reasons.append(', '.join(p['blocked_by']))
+    if p['map_zone'] == 'ABYSS':
+        reasons.append('Abyss zone')
+    if p['scene'] in NO_ROD_SCENES:
+        reasons.append(NO_ROD_SCENES[p['scene']])
+    return '; '.join(reasons)
+
+
 def write_pools(data):
     path = os.path.join(ROOT, 'data', 'pools.json')
     if not os.path.exists(path):
         return 0
     src = json.load(open(path, encoding='utf-8'))
     by_id = {g['path_id']: name for name, g in data.items()}
-    pools = [p for p in src['pools'] if p.get('width') is not None]
-    skipped = len(src['pools']) - len(pools)
-    lines = ['# Fishing pools\n',
-             'Every water and lava surface you can cast into, generated from the scene bundles by `extract_pools.py`. '
-             'See [Fishing Mechanics.md](Fishing%20Mechanics.md) §4 for the rules behind these columns.\n',
-             '- **Table**: the catch table in [Catch Tables.md](Catch%20Tables.md). "(zone default)" means the pool has no '
-             'table of its own and uses its map zone\'s default.',
-             '- **Fish limit**: the starting fish count, rolled from the pool\'s width when the room loads. Shown as range '
-             '(average). Widths are clamped to 5–100 first, so every pool wider than 100 rolls 24–120.',
-             '- **Bites at Medium**: the average number of bites while more than 6 fish are left (shorter waits). '
-             '**Bites total**: the average number of bites before the pool depletes; "∞" for large pools, which never '
-             'deplete.',
-             '- Counts are kept when you leave the room and reset when you die. Depleted water pools also refill after '
-             'resting at a bench in the same room.',
-             f'- {skipped} objects with fishing settings but no pool (hazard colliders such as "damager") are left out.\n']
+    pools = [p for p in src['pools'] if p.get('width') is not None]  # objects without a pool are hazard colliders
     pools.sort(key=lambda p: (p['map_zone'] or '', p['scene'], p['object']))
-    zone = object()  # sentinel: a scene without a CustomSceneManager has map_zone None
+    rows = []
     for p in pools:
-        if p['map_zone'] != zone:
-            zone = p['map_zone']
-            lines += [f"\n## {zone or 'No map zone set'}\n",
-                      '| Scene | Object | Type | Table | One-off catch | Width | Fish limit | Bites at Medium | Bites total | Notes |',
-                      '|---|---|---|---|---|---|---|---|---|---|']
-        table = by_id.get(p['table_id']) if p['table_id'] else f"{by_id.get(p['default_table_id'], '?')} (zone default)"
-        one_off = '—'
-        if p['one_off_table_id']:
-            one_off = f"{by_id.get(p['one_off_table_id'], '?')} ({min(p['one_off_chance'], 99) / 99:.0%} per cast)"
-        notes = []
-        if p['rejects_lure']:
-            notes.append('**no fishing** (rejects the lure)')
-        if p['blocked_by']:
-            notes.append(f"**no fishing** ({', '.join(p['blocked_by'])})")
-        if p['map_zone'] == 'ABYSS':
-            notes.append('**no fishing** (Abyss zone)')
-        if p['scene'] in NO_ROD_SCENES:
-            notes.append(f"**no fishing** ({NO_ROD_SCENES[p['scene']]})")
-        if is_large(p):
-            notes.append('large pool')
         lo, hi, mean = fish_limit(p)
         medium, total = bite_stats(p)
-        limit = f'{lo}' if lo == hi else f'{lo}–{hi} ({mean:.1f})'
-        lines.append(f"| {p['scene']} | {p['object']} | {p['kind']} | {table} | {one_off} | {p['width']:g} | {limit} "
-                     f"| {medium:.1f} | {'∞' if total is None else f'{total:.1f}'} | {'; '.join(notes) or '—'} |")
-    open(os.path.join(ROOT, 'docs', 'Pools.md'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
+        one_off = p['one_off_table_id']
+        rows.append([p['map_zone'] or '', p['scene'], p['object'], p['kind'],
+                     by_id.get(p['table_id'] or p['default_table_id'], '?'), int(not p['table_id']),
+                     by_id.get(one_off, '?') if one_off else '', round(min(p['one_off_chance'], 99) / 99, 4) if one_off else '',
+                     f"{p['width']:g}", lo, hi, round(mean, 1), round(medium, 1), '' if total is None else round(total, 1),
+                     int(is_large(p)), no_fishing_reason(p)])
+    write_csv('pools.csv', ['map_zone', 'scene', 'object', 'type', 'table', 'zone_default', 'one_off_table',
+                            'one_off_chance', 'width', 'fish_min', 'fish_max', 'fish_mean', 'bites_medium',
+                            'bites_total', 'large_pool', 'no_fishing'], rows)
     return len(pools)
 
 
@@ -244,18 +235,7 @@ def main():
     missing = {e['Reelbug']['m_PathID'] for g in groups.values() for e in g['reelbugGroup']['Array']} - set(fish)
     assert not missing, f'catch tables point at fish that were not exported: {sorted(missing)}'
 
-    data, md = {}, []
-    md.append('# Catch tables (base chances)\n')
-    md.append('Generated by `build_fishing_data.py`. Chances are for a **fresh pity state** (the first roll after '
-              'loading from the main menu). See [Fishing Mechanics.md](Fishing%20Mechanics.md) §3 for the pity system '
-              'and the zero-weight quirk.\n')
-    md.append('- **Standard / Lava**: the Standard lure, or the Lava Lure in lava (no fish needs the Lava Lure). '
-              'Lifeblood fish can\'t be caught, and each one adds +1 weight to the heaviest fish.')
-    md.append('- **Lifeblood Lure**: shown only for tables that contain lifeblood fish. It\'s the chance of each fish '
-              'you actually **land**, after the 0.5 s rerolls. "First roll" is how often the very first roll is '
-              'already a lifeblood fish.')
-    md.append('- **Junk** fish give no collectible. A **NoReelbugs** result means nothing bites (the pool counts as '
-              'depleted).\n')
+    data, rows = {}, []
     for pid, g in sorted(groups.items(), key=lambda kv: kv[1]['m_Name']):
         entries = g['reelbugGroup']['Array']
         info = [describe(e['Reelbug']['m_PathID'], fish, items, tools, names) for e in entries]
@@ -266,37 +246,24 @@ def main():
             for n, (i, e) in enumerate(zip(info, entries))]}
         if all(i['behaviour'] == 'Boss' for i in info):
             continue  # the one boss table is left out of the readable files (kept in groups.json)
-        md.append(f"\n## {g['m_Name']}\n")
-        if '_lifeblood_first_roll' in ch:
-            md.append(f"Lifeblood Lure first roll: {ch['_lifeblood_first_roll']:.0%}.\n")
-        md.append('| Fish | Difficulty | Rarity | Weight | ' + ' | '.join(cols) + ' |')
-        md.append('|---|---|---|---|' + '---|' * len(cols))
+        first = round(ch['_lifeblood_first_roll'], 4) if '_lifeblood_first_roll' in ch else ''
         for f in data[g['m_Name']]['fish']:
-            tag = ' (lifeblood)' if f['lifeblood_only'] else (' (NoReelbugs)' if f['behaviour'] == 'NoReelbugs' else '')
-            cells = ' | '.join(f"{c:.1%}" for c in f['chance'].values())
-            md.append(f"| {f['name']}{tag} | {f['difficulty']} | {f['rarity'] or '—'} | {f['weight']:g} | {cells} |")
+            rows.append([g['m_Name'], f['name'], f['difficulty'], f['rarity'] or '', f['behaviour'], int(f['lifeblood_only']),
+                         f"{f['weight']:g}", f['chance']['Standard / Lava'], f['chance'].get('Lifeblood Lure', ''), first])
     os.makedirs(os.path.join(ROOT, 'data'), exist_ok=True)
     json.dump(data, open(os.path.join(ROOT, 'data', 'groups.json'), 'w', encoding='utf-8'), indent=1)
-    open(os.path.join(ROOT, 'docs', 'Catch Tables.md'), 'w', encoding='utf-8').write('\n'.join(md) + '\n')
+    write_csv('catch_tables.csv', ['table', 'fish', 'difficulty', 'rarity', 'behaviour', 'lifeblood_only', 'weight',
+                                   'chance_standard', 'chance_lifeblood', 'lifeblood_first_roll'], rows)
 
     index = {}
     for tname, g in data.items():
         for f in g['fish']:
-            if f['behaviour'] == 'Boss':
-                continue
-            best = max(f['chance'].values())
-            row = index.setdefault(f['name'], {'f': f, 'tables': []})
-            row['tables'].append(f"{tname} ({best:.0%})")
-    lines = ['# Fish index\n', 'Every fish, its details, and the catch tables it appears in. The percentage is the '
-             'fish\'s base chance in that table with the best lure for it (Lifeblood Lure for lifeblood fish).\n',
-             '| Fish | Difficulty | Rarity | Lure | Tool affinity | Tables |', '|---|---|---|---|---|---|']
-    for k, row in sorted(index.items()):
-        f = row['f']
-        aff = '; '.join(filter(None, [f"likes {', '.join(f['likes_tools'])}" if f['likes_tools'] else '',
-                                      f"dislikes {', '.join(f['dislikes_tools'])}" if f['dislikes_tools'] else '']))
-        lines.append(f"| {k} | {f['difficulty']} | {f['rarity'] or '—'} | {'Lifeblood' if f['lifeblood_only'] else 'any'} "
-                     f"| {aff or '—'} | {', '.join(row['tables'])} |")
-    open(os.path.join(ROOT, 'docs', 'Fish Index.md'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
+            if f['behaviour'] != 'Boss':
+                index.setdefault(f['name'], {'f': f, 'tables': []})['tables'].append(tname)
+    write_csv('fish.csv', ['fish', 'difficulty', 'rarity', 'lure', 'likes_tools', 'dislikes_tools', 'tables'],
+              [[k, r['f']['difficulty'], r['f']['rarity'] or '', 'Lifeblood' if r['f']['lifeblood_only'] else 'any',
+                '; '.join(r['f']['likes_tools']), '; '.join(r['f']['dislikes_tools']), '; '.join(r['tables'])]
+               for k, r in sorted(index.items())])
     n_pools = write_pools(data)
     print(f'{len(groups)} groups, {len(fish)} fish, {len(items)} fish items, {len(tools)} tools, {len(names)} text entries, {n_pools} pools')
 

@@ -4,7 +4,7 @@
 
 | Folder | What's in it |
 |---|---|
-| `docs/` | The fishing reference (Markdown) and the optimizer's design |
+| `docs/` | The fishing reference (Markdown), the raw tables (CSV) and the optimizer's design |
 | `data/` | Machine-readable data the scripts read and write |
 | `tools/` | Scripts that extract and regenerate the data and docs |
 | `silkfish/` | The route optimizer: `python -m silkfish` opens the GUI, `python -m silkfish rank …` is the old per-pool ranking |
@@ -14,13 +14,14 @@
 | File | What's in it |
 |---|---|
 | [docs/Fishing Mechanics.md](docs/Fishing%20Mechanics.md) | How catch chances, pool abundance, wait times and nibbles work, with evidence from the FSM and the C# source |
-| [docs/Catch Tables.md](docs/Catch%20Tables.md) | All 101 non-boss catch tables (ReelbugGroups): each fish's difficulty, rarity, weight and base chance with each lure |
-| [docs/Fish Index.md](docs/Fish%20Index.md) | Every fish: difficulty, rarity, required lure, tool affinity, and the tables it appears in |
-| [docs/Pools.md](docs/Pools.md) | Every fishing pool by map zone: its catch table, one-off catch, width, fish limit, and average bites at Medium and in total |
+| [docs/Data Files.md](docs/Data%20Files.md) | What each CSV below holds, column by column |
+| [docs/catch_tables.csv](docs/catch_tables.csv) | All 101 non-boss catch tables (ReelbugGroups): each fish's difficulty, rarity, weight and base chance with each lure |
+| [docs/fish.csv](docs/fish.csv) | Every fish: difficulty, rarity, required lure, tool affinity, and the tables it appears in |
+| [docs/pools.csv](docs/pools.csv) | Every fishing pool: its catch table, one-off catch, width, fish limit, and average bites at Medium and in total |
 | [docs/Optimizer Plan.md](docs/Optimizer%20Plan.md) | How the route optimizer (36 unique fish in the least time) works: assumptions, simulation, search, GUI, known limitations |
 | [data/groups.json](data/groups.json) | The catch table data in machine-readable form |
 | [data/pools.json](data/pools.json) | The pool data in machine-readable form, plus each map zone's default table |
-| [tools/build_fishing_data.py](tools/build_fishing_data.py) | Regenerates the Markdown files in `docs/` and `groups.json` from the dump folders and `pools.json` |
+| [tools/build_fishing_data.py](tools/build_fishing_data.py) | Regenerates the CSV files in `docs/` and `groups.json` from the dump folders and `pools.json` |
 | [tools/extract_pools.py](tools/extract_pools.py) | Reads every scene bundle directly and writes `pools.json` (needs UnityPy) |
 | [tools/fish_time.py](tools/fish_time.py) | Ranks pools by expected fishing time for target fish and your setup, e.g. `python tools/fish_time.py Mandara --dice --tool "Deep Pearl"` (or `python -m silkfish rank …`). Assumes a fresh pool and pity (also after every refill), +10 placement only for pools wider than 20, and counts FSM time only (no cast, fight or reel time) |
 
@@ -55,14 +56,14 @@ Before writing anything, the script checks two things:
 - its chance calculation matches a direct simulation of the game's pick code;
 - every fish a catch table points to was exported.
 
-**About `data/EN_*.txt`.** These are English text sheets: `Bay` holds the fish names and the Deep Pearl, and `Tools` holds the other tool names. They were decrypted from `ExportedProject/Assets/Resources/languages/` using the key in `StringEncrypt.cs` (AES, ECB mode). If a name ever shows up as its internal asset name, its sheet is probably missing from `data/`. The one boss table and the boss fish are left out of the Markdown files on purpose, but they're still in `groups.json`.
+**About `data/EN_*.txt`.** These are English text sheets: `Bay` holds the fish names and the Deep Pearl, and `Tools` holds the other tool names. They were decrypted from `ExportedProject/Assets/Resources/languages/` using the key in `StringEncrypt.cs` (AES, ECB mode). If a name ever shows up as its internal asset name, its sheet is probably missing from `data/`. The one boss table and the boss fish are left out of the CSV files on purpose, but they're still in `groups.json`.
 
 ## Pool data
 `tools/extract_pools.py` doesn't need UABEA exports. It reads the game's bundles directly with [UnityPy](https://github.com/K0lb3/UnityPy) (`pip install UnityPy`):
 - the map zone defaults, from `globalsettings_assets_all.bundle`;
 - each pool's `ReelbugSource`, Corpse Splash FSM, collider width, rotation and save component, from every scene bundle.
 
-It takes about 10 minutes. By default it reads the bundles in `../ExportedProject/Assets/StreamingAssets/aa/StandaloneWindows64`; pass a different `StandaloneWindows64` folder to read another game version. Then run `python tools/build_fishing_data.py` to rebuild `docs/Pools.md`.
+It takes about 10 minutes. By default it reads the bundles in `../ExportedProject/Assets/StreamingAssets/aa/StandaloneWindows64`; pass a different `StandaloneWindows64` folder to read another game version. Then run `python tools/build_fishing_data.py` to rebuild `docs/pools.csv`.
 
 ## Special tables
 Not every table is an ordinary zone pool:
