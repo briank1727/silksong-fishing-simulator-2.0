@@ -83,14 +83,6 @@
    "excluded_pools": []
   },
   {
-   "scene": "bay_cave_10",
-   "lure": "standard",
-   "tools": [
-    "Volt Filament"
-   ],
-   "excluded_pools": []
-  },
-  {
    "scene": "bay_cave_05",
    "lure": "standard",
    "tools": [

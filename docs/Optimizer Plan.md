@@ -100,6 +100,9 @@ When you play it:
 
 ## 8. GUI (Tkinter)
 
+- **Layout:** three tabs at the top: **Route**, **Results** and **Suggestions**. Each has its own toolbar: Route holds New, Open, Save, Save as, the settings and Run; Results holds Open results and Save results; Suggestions holds Suggest pools. The progress bar and status line run along the bottom, under every tab.
+- **Saved results:** Save results asks for a name and writes `results/<name>.txt`: JSON with everything the Results tab shows (totals, statistics, per-stop plan, skipped stops, unplanned fish, skip ranking, the histogram's bars), plus the route, its file name, the settings and when it was run. Characters Windows forbids in file names become `_`. Open results draws a saved file again without re-running; it refuses files with a different `version`.
+
 - **Route table:** one row per stop showing #, scene, lure and tools. Find rooms with the search box: it matches scene name, area, catch table or fish, and several words must all match (e.g. `greymoor raggle`). The list marks rooms already in the route with ✓ and rooms where nothing can be caught with *(no fishing)*. Double-click, Enter or **Add** adds the picked rooms (ctrl- or shift-click picks several). Remove (or the Delete key), and move up or down. A new stop goes after the selected row and copies that row's loadout.
 - **Mass editing:** select several rows (shift- or ctrl-click), set the lure and tick tools, then **Apply to selected**. **Fill down** copies the selected row's loadout to every row below it.
 - **Pool panel:** for the selected row, list the scene's pools with their width and group, and say why a pool can't be fished with that row's lure. Untick a pool to mark it out of bounds.

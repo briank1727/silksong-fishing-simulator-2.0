@@ -134,6 +134,43 @@ def test_run_shows_results_and_skipped_scenes(app):
     assert skipped_text.count('has no usable pool') > 4 and int(app.skipped_text['height']) == 4  # scrolls
 
 
+def test_results_save_and_reopen(app, monkeypatch, tmp_path):
+    import json
+    import silkfish.gui as gui
+    from silkfish.route import resolve
+    water = [sc for sc, ps in DATA.scenes.items() if all(p['kind'] == 'water' for p in ps)]
+    app.route = Route([Stop(sc) for sc in water])
+    app.preset = Preset(sims=40, seconds=0.3, restarts=1, final_sims=300)
+    stops, skipped = resolve(app.route, DATA)
+    app._work(stops, skipped, 'p90', 0.9, 'fast')
+    app._poll()
+
+    def shown():
+        return ([app.res_tree.item(i, 'values') for i in app.res_tree.get_children()],
+                [app.stats_tree.item(i, 'values') for i in app.stats_tree.get_children()],
+                [app.skip_tree.item(i, 'values') for i in app.skip_tree.get_children()], app.totals_var.get())
+    before = shown()
+    monkeypatch.setattr(gui, 'RESULTS', str(tmp_path))
+    monkeypatch.setattr(gui.simpledialog, 'askstring', lambda *a, **k: 'my run: v1')
+    app._save_results()
+    path = tmp_path / 'my run_ v1.txt'  # characters Windows forbids in file names become _
+    saved = json.loads(path.read_text(encoding='utf-8'))
+    assert saved['name'] == 'my run: v1' and saved['objective'] == 'p90' and saved['route']['stops']
+    assert path.stat().st_size < 200_000  # the histogram is stored as bars, not every run
+
+    app.res_tree.delete(*app.res_tree.get_children())
+    app.result_view = None
+    monkeypatch.setattr(gui.filedialog, 'askopenfilename', lambda **k: str(path))
+    app._open_results()
+    assert shown() == before and 'my run: v1' in app.results_name.get()
+
+    path.write_text('{"version": 99}', encoding='utf-8')
+    errors = []
+    monkeypatch.setattr(gui.messagebox, 'showerror', lambda *a: errors.append(a))
+    app._open_results()
+    assert errors and 'Cannot open results' in errors[0][0]
+
+
 def test_suggest_fills_the_suggestions_tab(app, monkeypatch):
     import silkfish.gui as gui
     from silkfish.route import resolve

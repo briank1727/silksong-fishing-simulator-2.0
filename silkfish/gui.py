@@ -2,10 +2,12 @@
 import json
 import os
 import queue
+import re
 import threading
 import tkinter as tk
 import traceback
-from tkinter import filedialog, messagebox, ttk
+from datetime import datetime
+from tkinter import filedialog, messagebox, simpledialog, ttk
 
 import numpy as np
 
@@ -15,6 +17,8 @@ from .suggest import suggest
 from .route import ACCURACIES, OBJECTIVES, Infeasible, Route, RouteError, Stop, is_excluded, resolve, validate
 
 ROUTES = os.path.join(ROOT, 'routes')
+RESULTS = os.path.join(ROOT, 'results')
+RESULTS_VERSION = 1
 SETTINGS = os.path.join(ROOT, 'settings.json')
 DEFAULTS = {'objective': 'mean', 'accuracy': 'normal', 'min_success': 0.95}
 
@@ -46,7 +50,7 @@ class App(ttk.Frame):
         self.route, self.path = Route(), None
         self.preset = None  # overrides the accuracy preset (tests)
         self.queue, self.worker = queue.Queue(), None
-        self.hist_data = None
+        self.result_view = None  # the shown result as JSON-ready data: what Save results writes
         self.all_scenes = sorted(data.scenes)
         self.scene_index = self._build_scene_index()
         self.matches = []
@@ -63,8 +67,31 @@ class App(ttk.Frame):
 
     # ---------- layout ----------
     def _build(self):
-        bar = ttk.Frame(self)
-        bar.pack(fill='x')
+        """The three tabs at the top, each with its own toolbar; progress and status along the bottom."""
+        self.status = tk.StringVar()
+        self.tabs = ttk.Notebook(self)
+        self.tabs.pack(fill='both', expand=True)
+        self.route_tab, self.results_tab, self.suggest_tab = (ttk.Frame(self.tabs, padding=6) for _ in range(3))
+        self.tabs.add(self.route_tab, text='Route')
+        self.tabs.add(self.results_tab, text='Results')
+        self.tabs.add(self.suggest_tab, text='Suggestions')
+        self._build_route_tab(self.route_tab)
+        self._build_results_tab(self.results_tab)
+        self._build_suggest_tab(self.suggest_tab)
+        bottom = ttk.Frame(self)
+        bottom.pack(fill='x', pady=(4, 0))
+        self.progress = ttk.Progressbar(bottom, length=200, maximum=100)
+        self.progress.pack(side='left')
+        ttk.Label(bottom, textvariable=self.status, anchor='w').pack(side='left', fill='x', expand=True, padx=8)
+
+    @staticmethod
+    def _toolbar(tab):
+        bar = ttk.Frame(tab)
+        bar.pack(fill='x', pady=(0, 6))
+        return bar
+
+    def _build_route_tab(self, tab):
+        bar = self._toolbar(tab)
         for text, cmd in (('New', self._new), ('Open…', self._open), ('Save', self._save),
                           ('Save as…', lambda: self._save(ask=True))):
             ttk.Button(bar, text=text, command=cmd).pack(side='left')
@@ -78,26 +105,9 @@ class App(ttk.Frame):
         ttk.Spinbox(bar, textvariable=self.min_var, from_=50, to=100, width=5).pack(side='left', padx=4)
         self.run_btn = ttk.Button(bar, text='Run', command=self._run)
         self.run_btn.pack(side='left', padx=8)
-        self.suggest_btn = ttk.Button(bar, text='Suggest pools', command=self._suggest)
-        self.suggest_btn.pack(side='left', padx=(0, 8))
-        self.progress = ttk.Progressbar(bar, length=200, maximum=100)
-        self.progress.pack(side='left')
-
-        self.tabs = ttk.Notebook(self)
-        self.tabs.pack(fill='both', expand=True, pady=6)
-        self.route_tab, self.results_tab, self.suggest_tab = (ttk.Frame(self.tabs) for _ in range(3))
-        self.tabs.add(self.route_tab, text='Route')
-        self.tabs.add(self.results_tab, text='Results')
-        self.tabs.add(self.suggest_tab, text='Suggestions')
-        self._build_route_tab(self.route_tab)
-        self._build_results_tab(self.results_tab)
-        self._build_suggest_tab(self.suggest_tab)
-
-        self.status = tk.StringVar()
-        ttk.Label(self, textvariable=self.status, anchor='w').pack(fill='x')
-
-    def _build_route_tab(self, tab):
-        left = ttk.Frame(tab)
+        body = ttk.Frame(tab)
+        body.pack(fill='both', expand=True)
+        left = ttk.Frame(body)
         left.pack(side='left', fill='both', expand=True)
         add = ttk.Frame(left)
         add.pack(fill='x')
@@ -138,7 +148,7 @@ class App(ttk.Frame):
             ttk.Button(btns, text=text, command=cmd).pack(side='left')
         ttk.Label(btns, text='Shift/Ctrl-click to select several rows').pack(side='left', padx=8)
 
-        right = ttk.Frame(tab, padding=(8, 0))
+        right = ttk.Frame(body, padding=(8, 0))
         right.pack(side='left', fill='y')
         lo = ttk.LabelFrame(right, text='Loadout', padding=6)
         lo.pack(fill='x')
@@ -155,6 +165,12 @@ class App(ttk.Frame):
         self.pool_box.pack(fill='both', expand=True, pady=6)
 
     def _build_results_tab(self, tab):
+        bar = self._toolbar(tab)
+        ttk.Button(bar, text='Open results…', command=self._open_results).pack(side='left')
+        self.save_results_btn = ttk.Button(bar, text='Save results…', command=self._save_results, state='disabled')
+        self.save_results_btn.pack(side='left')
+        self.results_name = tk.StringVar()
+        ttk.Label(bar, textvariable=self.results_name).pack(side='left', padx=8)
         self.totals_var = tk.StringVar(value='Run the optimizer to see a plan.')
         ttk.Label(tab, textvariable=self.totals_var, font=('TkDefaultFont', 10, 'bold'), wraplength=1100).pack(anchor='w')
         top = ttk.Frame(tab)
@@ -195,6 +211,10 @@ class App(ttk.Frame):
         self.skipped_text.pack(side='left', fill='x', expand=True)
 
     def _build_suggest_tab(self, tab):
+        bar = self._toolbar(tab)
+        self.suggest_btn = ttk.Button(bar, text='Suggest pools', command=self._suggest)
+        self.suggest_btn.pack(side='left')
+        ttk.Label(bar, text='Uses the route and the Goal and Min success % from the Route tab.').pack(side='left', padx=8)
         ttk.Label(tab, wraplength=1150, justify='left', text=(
             'Suggest pools screens every pool in a room your route doesn\'t visit, then re-optimizes the route with each '
             'of the best few per lure (5 Standard, 3 Lava, 1 Lifeblood; Fast accuracy, about a minute in all) and '
@@ -524,7 +544,7 @@ class App(ttk.Frame):
                            progress=lambda f, s: self.queue.put(('progress', f, s)))
             self.queue.put(('progress', 1.0, 0))
             extra = (unplanned(stops, self.data, out), skip_savings(stops, self.data, out, objective))
-            self.queue.put(('done', stops, skipped, out, objective, min_success, *extra))
+            self.queue.put(('done', stops, skipped, out, objective, min_success, accuracy, *extra))
         except Infeasible as e:
             self.queue.put(('error', 'Not enough species', str(e)))
         except Exception:  # surface anything unexpected instead of dying silently in the thread
@@ -556,57 +576,111 @@ class App(ttk.Frame):
             self.after(100, self._poll)
 
     # ---------- results ----------
-    def _show_results(self, stops, skipped, out, objective, min_success, unplanned_rows, skip_rows):
+    def _show_results(self, stops, skipped, out, objective, min_success, accuracy, unplanned_rows, skip_rows):
         r = out.result
-        text = f'Success {r.success_rate:.1%}   ·   {len(set(out.plan.values()))} stops   ·   ' \
-               f'{r.time_per_cast():.1f} s per cast   ·   {out.evaluations} plans searched'
-        if not out.feasible:
-            text = f'No plan reached {min_success:.0%} success; this is the safest plan found.\n' + text
+        counts, edges = np.histogram(r.total[r.success], bins=30) if r.success.any() else ([], [])
+        self._render_results({
+            'version': RESULTS_VERSION, 'name': None, 'created': datetime.now().isoformat(timespec='seconds'),
+            'route_file': os.path.basename(self.path) if self.path else None, 'route': self.route.to_dict(),
+            'objective': objective, 'accuracy': accuracy, 'min_success': min_success, 'feasible': out.feasible,
+            'success_rate': r.success_rate, 'stops_fished': len(set(out.plan.values())),
+            'time_per_cast': r.time_per_cast(), 'evaluations': out.evaluations,
+            'stats': {k: {'time': r.stat(k), 'casts': r.stat(k, r.casts)} for k in OBJECTIVES},
+            'plan': report(stops, out), 'skipped': skipped, 'unplanned': unplanned_rows, 'skip': skip_rows,
+            'histogram': {'counts': [int(c) for c in counts], 'edges': [float(e) for e in edges]},
+        })
+        self.tabs.select(self.results_tab)
+        self.status.set('Done.')
+
+    def _render_results(self, v):
+        """Fill the Results tab from a result view: a fresh run or a loaded results file."""
+        self.result_view = v
+        self.save_results_btn.state(['!disabled'])
+        route = v['route_file'] or 'an unsaved route'
+        self.results_name.set((f"{v['name']}  ·  " if v['name'] else '') + f"{route}  ·  {v['created'].replace('T', ' ')}")
+        objective = v['objective']
+        text = f"Success {v['success_rate']:.1%}   ·   {v['stops_fished']} stops   ·   " \
+               f"{v['time_per_cast']:.1f} s per cast   ·   {v['evaluations']} plans searched   ·   " \
+               f"goal {objective}, {v['accuracy']} accuracy"
+        if not v['feasible']:
+            text = f"No plan reached {v['min_success']:.0%} success; this is the safest plan found.\n" + text
         self.totals_var.set(text)
         self.stats_tree.delete(*self.stats_tree.get_children())
         for k in OBJECTIVES:
             name = ('Mean' if k == 'mean' else k.upper()) + ('  (goal)' if k == objective else '')
-            self.stats_tree.insert('', 'end', values=(name, mmss(r.stat(k)), f'{r.stat(k):.0f}', f'{r.stat(k, r.casts):.0f}'),
+            st = v['stats'][k]
+            self.stats_tree.insert('', 'end', values=(name, mmss(st['time']), f"{st['time']:.0f}", f"{st['casts']:.0f}"),
                                    tags=('goal',) if k == objective else ())
         self.res_tree.delete(*self.res_tree.get_children())
-        for row in report(stops, out):
+        for row in v['plan']:
             self.res_tree.insert('', 'end', values=(
                 row['route_index'] + 1, row['scene'], row['pool'], f"{row['width']:g}", row['group'],
                 ', '.join(row['species']), f"{row['fished_share']:.0%}", f"{row['bites_mean']:.1f}",
                 f"{row['time_mean']:.0f}", f"{row['time_p90']:.0f}"))
         lines = [f'Stop {i + 1} ({scene}) has no usable pool: ' + '; '.join(f'{k}: {v}' for k, v in reasons.items())
-                 for i, scene, reasons in skipped]
+                 for i, scene, reasons in v['skipped']]
         t = self.skipped_text
         t.configure(state='normal', height=min(max(len(lines), 1), 4))  # grows to 4 lines, then scrolls
         t.delete('1.0', 'end')
         t.insert('1.0', '\n'.join(lines))
         t.configure(state='disabled')
         self.unplanned_tree.delete(*self.unplanned_tree.get_children())
-        for row in unplanned_rows:
+        for row in v['unplanned']:
             self.unplanned_tree.insert('', 'end', values=(row['species'], f"{row['luck']:.0%}", ', '.join(row['rooms'])))
         self.skip_tree.delete(*self.skip_tree.get_children())
-        for n, row in enumerate(skip_rows, 1):
+        for n, row in enumerate(v['skip'], 1):
             self.skip_tree.insert('', 'end', values=(n, row['species'], f"#{row['route_index'] + 1} {row['scene']}",
                                                      f"{row['saved']:.0f} s"))
         self.skip_tree.heading('saved', text=f'Saves ({objective})')
-        self.hist_data = (r.total[r.success], r.stat('mean'), r.stat('p90'))
         self._histogram()
+
+    def _save_results(self):
+        if not self.result_view:
+            return
+        name = simpledialog.askstring('Save results', 'Name for these results:', parent=self,
+                                      initialvalue=self.result_view['name'] or '')
+        name = (name or '').strip()
+        if not name:
+            return
+        path = os.path.join(RESULTS, re.sub(r'[<>:"/\\|?*]', '_', name) + '.txt')
+        if os.path.exists(path) and not messagebox.askyesno('Save results', f'{os.path.basename(path)} already exists. Replace it?'):
+            return
+        os.makedirs(RESULTS, exist_ok=True)
+        self.result_view['name'] = name
+        with open(path, 'w', encoding='utf-8') as fh:
+            json.dump(self.result_view, fh, indent=1, ensure_ascii=False)
+        self._render_results(self.result_view)
+        self.status.set(f'Saved results to {path}.')
+
+    def _open_results(self):
+        path = filedialog.askopenfilename(initialdir=RESULTS if os.path.isdir(RESULTS) else ROOT,
+                                          filetypes=[('Results', '*.txt')])
+        if not path:
+            return
+        try:
+            with open(path, encoding='utf-8') as fh:
+                v = json.load(fh)
+            if not isinstance(v, dict) or v.get('version') != RESULTS_VERSION:
+                raise ValueError('not a results file from this app')
+            self._render_results(v)
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            return messagebox.showerror('Cannot open results', f'{path}: {e}')
         self.tabs.select(self.results_tab)
-        self.status.set('Done.')
+        self.status.set(f'Opened results {path}.')
 
     def _histogram(self):
         c = self.canvas
         c.delete('all')
-        if not self.hist_data or not self.hist_data[0].size:
+        if not self.result_view or not self.result_view['histogram']['counts']:
             return
-        t, mean, p90 = self.hist_data
+        counts, edges = self.result_view['histogram']['counts'], self.result_view['histogram']['edges']
+        mean, p90 = self.result_view['stats']['mean']['time'], self.result_view['stats']['p90']['time']
         W, H, pad, base = max(c.winfo_width(), 300), max(c.winfo_height(), 120), 30, 20
-        counts, edges = np.histogram(t, bins=30)
         span = (edges[-1] - edges[0]) or 1
 
         def x(v):
             return pad + (v - edges[0]) / span * (W - 2 * pad)
-        top = counts.max()
+        top = max(counts)
         for n, lo, hi in zip(counts, edges[:-1], edges[1:]):
             c.create_rectangle(x(lo), H - base - n / top * (H - base - 25), x(hi) - 1, H - base, fill='#7a9cc6', width=0)
         c.create_line(pad, H - base, W - pad, H - base)
