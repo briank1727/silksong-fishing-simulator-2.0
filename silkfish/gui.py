@@ -134,14 +134,14 @@ class App(ttk.Frame):
         self.stats_tree = ttk.Treeview(tab, columns=cols, show='headings', height=len(OBJECTIVES), selectmode='none')
         for c, head, w in zip(cols, ('Statistic', 'Total time', 'Seconds', 'Casts'), (110, 100, 90, 80)):
             self.stats_tree.heading(c, text=head)
-            self.stats_tree.column(c, width=w, anchor='w' if c == 'stat' else 'e', stretch=False)
+            self.stats_tree.column(c, width=w, anchor='w', stretch=False)
         self.stats_tree.tag_configure('goal', font=('TkDefaultFont', 9, 'bold'))
         self.stats_tree.pack(anchor='w', pady=4)
-        cols = ('#', 'scene', 'pool', 'group', 'catch', 'fished', 'bites', 'mean s', 'p90 s')
+        cols = ('#', 'scene', 'pool', 'width', 'group', 'catch', 'fished', 'bites', 'mean s', 'p90 s')
         self.res_tree = ttk.Treeview(tab, columns=cols, show='headings', height=14)
-        for c, w in zip(cols, (40, 150, 230, 190, 330, 60, 55, 60, 60)):
+        for c, w in zip(cols, (40, 150, 260, 70, 200, 220, 60, 55, 60, 60)):
             self.res_tree.heading(c, text=c.title() if c[0].isalpha() and ' ' not in c else c)
-            self.res_tree.column(c, width=w, stretch=c == 'catch')
+            self.res_tree.column(c, width=w, stretch=c == 'catch', anchor='w')
         self.res_tree.pack(fill='both', expand=True, pady=4)
         ttk.Label(tab, text='Fished = share of runs that fish this stop (others caught its species earlier or already '
                             'had 36). Times are over successful runs.').pack(anchor='w')
@@ -448,7 +448,7 @@ class App(ttk.Frame):
         self.res_tree.delete(*self.res_tree.get_children())
         for row in report(stops, out):
             self.res_tree.insert('', 'end', values=(
-                row['route_index'] + 1, row['scene'], f"{row['pool']} (width {row['width']:g})", row['group'],
+                row['route_index'] + 1, row['scene'], row['pool'], f"{row['width']:g}", row['group'],
                 ', '.join(row['species']), f"{row['fished_share']:.0%}", f"{row['bites_mean']:.1f}",
                 f"{row['time_mean']:.0f}", f"{row['time_p90']:.0f}"))
         lines = [f'Stop {i + 1} ({scene}) has no usable pool: ' + '; '.join(f'{k}: {v}' for k, v in reasons.items())

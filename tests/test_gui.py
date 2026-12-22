@@ -103,7 +103,8 @@ def test_run_shows_results_and_skipped_scenes(app):
     stops, skipped = resolve(r, DATA)
     app._work(stops, skipped, r.objective, r.min_success, r.accuracy)  # synchronously, instead of the thread
     app._poll()
-    assert app.res_tree.get_children()
+    first = app.res_tree.item(app.res_tree.get_children()[0], 'values')
+    assert 'width' not in first[2] and float(first[3]) > 0  # pool name and width in separate columns
     assert 'Success' in app.totals_var.get()
     assert 's per cast' in app.totals_var.get()
     rows = [app.stats_tree.item(i, 'values') for i in app.stats_tree.get_children()]
