@@ -134,6 +134,22 @@ def test_run_shows_results_and_skipped_scenes(app):
     assert skipped_text.count('has no usable pool') > 4 and int(app.skipped_text['height']) == 4  # scrolls
 
 
+def test_suggest_fills_the_suggestions_tab(app, monkeypatch):
+    import silkfish.gui as gui
+    from silkfish.route import resolve
+    water = [sc for sc, ps in DATA.scenes.items() if all(p['kind'] == 'water' for p in ps) and sc != 'bay_island']
+    app.route = Route([Stop(sc) for sc in water])
+    app.preset = Preset(sims=40, seconds=0.3, restarts=1, final_sims=200)
+    real = gui.suggest
+    monkeypatch.setattr(gui, 'suggest', lambda *a, **k: real(*a, quotas={'standard': 1, 'lifeblood': 1}, compare_sims=200, **k))
+    stops, _ = resolve(app.route, DATA)
+    app._suggest_work(stops, 'mean', 0.95)  # synchronously, not in the thread
+    app._poll()
+    rows = [app.suggest_tree.item(i, 'values') for i in app.suggest_tree.get_children()]
+    assert len(rows) == 2 and all(r[-1].endswith(' s') for r in rows)
+    assert str(app.tabs.select()) == str(app.suggest_tab)
+
+
 def test_not_enough_species_is_reported(app):
     from silkfish.route import resolve
     app.route = Route([Stop('shellwood_01')])

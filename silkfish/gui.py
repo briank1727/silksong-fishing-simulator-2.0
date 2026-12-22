@@ -11,6 +11,7 @@ import numpy as np
 
 from .gamedata import LURES, ROOT, GameData, norm
 from .optimize import optimize, report, skip_savings, unplanned
+from .suggest import suggest
 from .route import ACCURACIES, OBJECTIVES, Infeasible, Route, RouteError, Stop, is_excluded, resolve, validate
 
 ROUTES = os.path.join(ROOT, 'routes')
@@ -77,16 +78,20 @@ class App(ttk.Frame):
         ttk.Spinbox(bar, textvariable=self.min_var, from_=50, to=100, width=5).pack(side='left', padx=4)
         self.run_btn = ttk.Button(bar, text='Run', command=self._run)
         self.run_btn.pack(side='left', padx=8)
+        self.suggest_btn = ttk.Button(bar, text='Suggest pools', command=self._suggest)
+        self.suggest_btn.pack(side='left', padx=(0, 8))
         self.progress = ttk.Progressbar(bar, length=200, maximum=100)
         self.progress.pack(side='left')
 
         self.tabs = ttk.Notebook(self)
         self.tabs.pack(fill='both', expand=True, pady=6)
-        self.route_tab, self.results_tab = ttk.Frame(self.tabs), ttk.Frame(self.tabs)
+        self.route_tab, self.results_tab, self.suggest_tab = (ttk.Frame(self.tabs) for _ in range(3))
         self.tabs.add(self.route_tab, text='Route')
         self.tabs.add(self.results_tab, text='Results')
+        self.tabs.add(self.suggest_tab, text='Suggestions')
         self._build_route_tab(self.route_tab)
         self._build_results_tab(self.results_tab)
+        self._build_suggest_tab(self.suggest_tab)
 
         self.status = tk.StringVar()
         ttk.Label(self, textvariable=self.status, anchor='w').pack(fill='x')
@@ -188,6 +193,25 @@ class App(ttk.Frame):
         self.skipped_text['yscrollcommand'] = scroll.set
         scroll.pack(side='right', fill='y')
         self.skipped_text.pack(side='left', fill='x', expand=True)
+
+    def _build_suggest_tab(self, tab):
+        ttk.Label(tab, wraplength=1150, justify='left', text=(
+            'Suggest pools screens every pool in a room your route doesn\'t visit, then re-optimizes the route with each '
+            'of the best few per lure (5 Standard, 3 Lava, 1 Lifeblood; Fast accuracy, about a minute in all) and '
+            'compares them on the same luck, so you can use the rows for the lures you have. A pool takes the '
+            'loadout of your last stop in its map zone and goes right after it; with no stop in that zone it goes at '
+            'the end with your most common loadout. Travel isn\'t modelled: add a pool only if reaching it and casting '
+            'costs less than its saving.')).pack(anchor='w')
+        cols = (('after', 'After stop', 140), ('scene', 'Scene', 150), ('pool', 'Pool', 200), ('width', 'Width', 60),
+                ('group', 'Table', 170), ('lure', 'Lure', 70), ('catch', 'Catch there', 260), ('new', 'New species', 70),
+                ('success', 'Success', 65), ('mean', 'Saves (mean)', 90), ('goal', 'Saves (goal)', 90))
+        self.suggest_tree = ttk.Treeview(tab, columns=[c for c, _, _ in cols], show='headings', selectmode='browse')
+        for c, head, w in cols:
+            self.suggest_tree.heading(c, text=head)
+            self.suggest_tree.column(c, width=w, anchor='w', stretch=c == 'catch')
+        self.suggest_tree.pack(fill='both', expand=True, pady=4)
+        ttk.Label(tab, text='New species = species no stop on your route can give. Saves = seconds of fishing time '
+                            'saved versus your route alone. A negative saving means the pool doesn\'t help.').pack(anchor='w')
 
     @staticmethod
     def _side_table(parent, title, cols):
@@ -443,13 +467,55 @@ class App(ttk.Frame):
         except RouteError as e:
             return messagebox.showerror('Route has problems', str(e))
         stops, skipped = resolve(self.route, self.data)
-        self.run_btn.state(['disabled'])
-        self.progress['value'] = 0
+        self._set_busy(True)
         self.status.set('Searching…')
         self.worker = threading.Thread(target=self._work, args=(stops, skipped, s['objective'], s['min_success'], s['accuracy']),
                                        daemon=True)
         self.worker.start()
         self.after(100, self._poll)
+
+    def _set_busy(self, busy):
+        for b in (self.run_btn, self.suggest_btn):
+            b.state(['disabled' if busy else '!disabled'])
+        self.progress['value'] = 0
+
+    def _suggest(self):
+        if self.worker and self.worker.is_alive():
+            return
+        try:
+            s = self._settings()
+            validate(self.route, self.data)
+        except ValueError as e:  # RouteError is a ValueError
+            return messagebox.showerror('Check the route and settings', str(e))
+        stops, _ = resolve(self.route, self.data)
+        self._set_busy(True)
+        self.status.set('Screening candidate pools…')
+        self.worker = threading.Thread(target=self._suggest_work, args=(stops, s['objective'], s['min_success']),
+                                       daemon=True)
+        self.worker.start()
+        self.after(100, self._poll)
+
+    def _suggest_work(self, stops, objective, min_success):
+        try:
+            rows = suggest(self.route, stops, self.data, objective, min_success, preset=self.preset,
+                           progress=lambda f, m: self.queue.put(('status', f, m)))
+            self.queue.put(('suggested', rows, objective))
+        except Infeasible as e:
+            self.queue.put(('error', 'Not enough species', str(e)))
+        except Exception:
+            self.queue.put(('error', 'Suggest pools failed', traceback.format_exc()))
+
+    def _show_suggestions(self, rows, objective):
+        t = self.suggest_tree
+        t.delete(*t.get_children())
+        for r in rows:
+            after = 'end of route' if r['after'] is None else f"#{r['after'] + 1} {self.route.stops[r['after']].scene}"
+            t.insert('', 'end', values=(after, r['scene'], r['pool'], f"{r['width']:g}", r['group'], r['lure'],
+                                        ', '.join(r['species']) or '—', len(r['new_species']), f"{r['success']:.0%}",
+                                        f"{r['saved_mean']:.0f} s", f"{r['saved_goal']:.0f} s"))
+        t.heading('goal', text=f'Saves ({objective})')
+        self.tabs.select(self.suggest_tab)
+        self.status.set(f'Done: {len(rows)} pools checked.' if rows else 'No pool outside your route can be fished.')
 
     def _work(self, stops, skipped, objective, min_success, accuracy):
         """Runs off the UI thread; talks to it only through the queue."""
@@ -471,16 +537,21 @@ class App(ttk.Frame):
             if msg[0] == 'progress':
                 self.progress['value'] = msg[1] * 100
                 self.status.set('Checking the best plans and ranking fish to skip…' if msg[1] >= 1 else f'Searching… best so far {mmss(msg[2])}')
+            elif msg[0] == 'status':
+                self.progress['value'] = msg[1] * 100
+                self.status.set(msg[2])
             elif msg[0] == 'done':
                 self._show_results(*msg[1:])
+                finished = True
+            elif msg[0] == 'suggested':
+                self._show_suggestions(*msg[1:])
                 finished = True
             else:
                 messagebox.showerror(msg[1], msg[2])
                 self.status.set(msg[1])
                 finished = True
         if finished:
-            self.run_btn.state(['!disabled'])
-            self.progress['value'] = 0
+            self._set_busy(False)
         else:
             self.after(100, self._poll)
 

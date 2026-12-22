@@ -160,3 +160,16 @@ The game logic was never copied into `silkfish/`. It stays in `tools/build_fishi
 4. ~~Optimizer. Test: it beats the greedy start on a small route.~~ Done: `silkfish/optimize.py`, `tests/test_optimize.py`. Scoring plans in batches brought the cost per plan from about 33 ms to 6 ms (100 sims). On a route through every water scene, judged on independent luck, the search beats the greedy start by about 2% (825 s vs 843 s mean). Normal mostly raises the success rate (99.9% vs about 96% for Fast), not the time.
 5. ~~GUI.~~ Done: `silkfish/gui.py`, `silkfish/__main__.py`, `tests/test_gui.py`.
 6. ~~README and docs updates.~~ Done: this document now describes what was built, with measured preset times (§7), how to read the results (§8) and known limitations (§11).
+
+## 12. Suggesting pools
+
+**Suggest pools** in the GUI ([silkfish/suggest.py](../silkfish/suggest.py)) looks for pools outside the route that would save time.
+
+1. **Candidates.** One per catch table and lure: the widest pool that lure can fish, in a scene the route doesn't visit. Only the table, width, type and loadout decide a pool's value, so this cuts about 300 pools to about 60. Water pools with lifeblood fish appear twice, once with the Standard lure and once with the Lifeblood Lure.
+2. **Loadout and position.** A candidate takes the tools of the route's last stop in the same map zone and goes right after it. With no stop in that zone, it takes the route's most common tools and goes at the end. Position only changes pity order, so other slots aren't tried.
+3. **Screen.** For each candidate, the greedy plan's coupon estimate of expected bites (§7) is compared with the route alone. That takes about 0.6 s for 60 candidates. The best of each lure go on: 5 Standard, 3 Lava and 1 Lifeblood, because many runs don't have the Lava or Lifeblood Lure. Each lure's picks come from different scenes, so one room's tables don't crowd out the rest.
+4. **Verify.** The route alone and the route with each of the 9 are optimized with the Fast preset. All ten plans are then scored together on one route holding every candidate, over 5,000 runs on shared luck. A plan never fishes a candidate stop it doesn't use, so the comparison is fair. It takes about a minute in all. Results are grouped by lure, best saving first, so you can read only the rows for the lures you have.
+
+Output per candidate: where it goes, the pool, its lure, the species the plan catches there, how many species it adds that the route can't give, the success rate, and the seconds saved at the mean and at the goal. Travel isn't modelled, so read the saving as a budget for reaching the pool and casting there.
+
+Limits: the screen ignores pity and bite-time differences, so it can misrank close candidates (step 4 catches this among the ones it keeps). Fast plans vary by about 1–2% between runs, so savings under about 10 s are noise. Adding several pools together isn't searched.

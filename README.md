@@ -35,7 +35,8 @@ python -m silkfish
 2. To change equipment for a stretch, select those rows (shift/ctrl-click), set the lure and tools, and click **Apply to selected**. **Fill down** copies one row's loadout to every row below it.
 3. Untick any pool that's out of bounds in the **Pools** panel.
 4. Pick the goal (mean, P75, P90 or P95), the accuracy (fast ≈ 6 s, normal ≈ 30 s, accurate ≈ 3 min) and the minimum success rate, then click **Run**. These three are remembered between sessions (in `settings.json`) and apply to whatever route you open.
-5. **Play the plan:** at each stop in the results, cast until you have every species in its *Catch* column, then move on. Skip a stop whose species you already caught by chance, and stop fishing at 36. *Fished* says how often a stop is needed at all.
+5. Optionally click **Suggest pools** (about a minute). It lists the best pools outside your route for each lure (5 Standard, 3 Lava, 1 Lifeblood) that would cut fishing time, how much each would save, and where in the route it would go. See [docs/Optimizer Plan.md §12](docs/Optimizer%20Plan.md#12-suggesting-pools).
+6. **Play the plan:** at each stop in the results, cast until you have every species in its *Catch* column, then move on. Skip a stop whose species you already caught by chance, and stop fishing at 36. *Fished* says how often a stop is needed at all.
 
 The times count only the time from lure landing to bite (no casting, fight, reel or walking), and assume you never lose a fish and never die, rest at a bench or save-quit mid-route. See the design doc's [known limitations](docs/Optimizer%20Plan.md#11-known-limitations).
 
