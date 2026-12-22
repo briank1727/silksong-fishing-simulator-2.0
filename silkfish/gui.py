@@ -1,0 +1,483 @@
+"""Tkinter GUI: edit a route, run the optimizer, read the plan. Start it with `python -m silkfish`."""
+import json
+import os
+import queue
+import threading
+import tkinter as tk
+import traceback
+from tkinter import filedialog, messagebox, ttk
+
+import numpy as np
+
+from .gamedata import LURES, ROOT, GameData, norm
+from .optimize import optimize, report
+from .route import ACCURACIES, OBJECTIVES, Infeasible, Route, RouteError, Stop, is_excluded, resolve, validate
+
+ROUTES = os.path.join(ROOT, 'routes')
+
+
+def mmss(seconds):
+    return f'{int(seconds // 60)}:{int(round(seconds % 60)):02d}' if np.isfinite(seconds) else '—'
+
+
+class App(ttk.Frame):
+    def __init__(self, root, data):
+        super().__init__(root, padding=6)
+        self.pack(fill='both', expand=True)
+        self.root, self.data = root, data
+        self.route, self.path = Route(), None
+        self.preset = None  # overrides the accuracy preset (tests)
+        self.queue, self.worker = queue.Queue(), None
+        self.hist_data = None
+        self.all_scenes = sorted(data.scenes)
+        self.scene_index = self._build_scene_index()
+        self.matches = []
+        self._build()
+        self._load_settings()
+        self._refresh_table([])
+        self._mark_saved()
+        root.protocol('WM_DELETE_WINDOW', self._close)
+
+    # ---------- layout ----------
+    def _build(self):
+        bar = ttk.Frame(self)
+        bar.pack(fill='x')
+        for text, cmd in (('New', self._new), ('Open…', self._open), ('Save', self._save),
+                          ('Save as…', lambda: self._save(ask=True))):
+            ttk.Button(bar, text=text, command=cmd).pack(side='left')
+        ttk.Separator(bar, orient='vertical').pack(side='left', fill='y', padx=8)
+        self.obj_var, self.acc_var, self.min_var = tk.StringVar(), tk.StringVar(), tk.IntVar()
+        ttk.Label(bar, text='Goal').pack(side='left')
+        ttk.Combobox(bar, textvariable=self.obj_var, values=OBJECTIVES, width=6, state='readonly').pack(side='left', padx=4)
+        ttk.Label(bar, text='Accuracy').pack(side='left')
+        ttk.Combobox(bar, textvariable=self.acc_var, values=ACCURACIES, width=9, state='readonly').pack(side='left', padx=4)
+        ttk.Label(bar, text='Min success %').pack(side='left')
+        ttk.Spinbox(bar, textvariable=self.min_var, from_=50, to=100, width=5).pack(side='left', padx=4)
+        self.run_btn = ttk.Button(bar, text='Run', command=self._run)
+        self.run_btn.pack(side='left', padx=8)
+        self.progress = ttk.Progressbar(bar, length=200, maximum=100)
+        self.progress.pack(side='left')
+
+        self.tabs = ttk.Notebook(self)
+        self.tabs.pack(fill='both', expand=True, pady=6)
+        self.route_tab, self.results_tab = ttk.Frame(self.tabs), ttk.Frame(self.tabs)
+        self.tabs.add(self.route_tab, text='Route')
+        self.tabs.add(self.results_tab, text='Results')
+        self._build_route_tab(self.route_tab)
+        self._build_results_tab(self.results_tab)
+
+        self.status = tk.StringVar()
+        ttk.Label(self, textvariable=self.status, anchor='w').pack(fill='x')
+
+    def _build_route_tab(self, tab):
+        left = ttk.Frame(tab)
+        left.pack(side='left', fill='both', expand=True)
+        add = ttk.Frame(left)
+        add.pack(fill='x')
+        ttk.Label(add, text='Search rooms').pack(side='left')
+        self.search_var = tk.StringVar()
+        self.search_box = ttk.Entry(add, textvariable=self.search_var, width=32)
+        self.search_box.pack(side='left', padx=4)
+        self.search_box.bind('<Return>', self._add)
+        self.search_box.bind('<Down>', self._focus_matches)
+        ttk.Button(add, text='Add', command=self._add).pack(side='left')
+        self.match_count = tk.StringVar()
+        ttk.Label(add, textvariable=self.match_count).pack(side='left', padx=6)
+        ttk.Label(left, text='Search by scene, area, catch table or fish (e.g. "greymoor raggle"). Double-click or '
+                             'Enter adds a room after the selected stop, copying its loadout; ctrl/shift-click picks '
+                             'several. ✓ = already in the route.').pack(anchor='w')
+        found = ttk.Frame(left)
+        found.pack(fill='x', pady=(2, 6))
+        self.match_list = tk.Listbox(found, height=7, selectmode='extended', activestyle='none')
+        bar = ttk.Scrollbar(found, command=self.match_list.yview)
+        self.match_list['yscrollcommand'] = bar.set
+        bar.pack(side='right', fill='y')
+        self.match_list.pack(side='left', fill='x', expand=True)
+        self.match_list.bind('<Double-1>', self._add)
+        self.match_list.bind('<Return>', self._add)
+        self.search_var.trace_add('write', lambda *_: self._search())
+
+        cols = ('#', 'scene', 'lure', 'tools')
+        self.tree = ttk.Treeview(left, columns=cols, show='headings', selectmode='extended')
+        for c, w in zip(cols, (40, 260, 90, 420)):
+            self.tree.heading(c, text=c.title())
+            self.tree.column(c, width=w, stretch=c == 'tools')
+        self.tree.pack(fill='both', expand=True, pady=4)
+        self.tree.bind('<<TreeviewSelect>>', self._on_select)
+        self.tree.bind('<Delete>', lambda e: self._remove())
+        btns = ttk.Frame(left)
+        btns.pack(fill='x')
+        for text, cmd in (('Remove', self._remove), ('Move up', lambda: self._move(-1)), ('Move down', lambda: self._move(1))):
+            ttk.Button(btns, text=text, command=cmd).pack(side='left')
+        ttk.Label(btns, text='Shift/Ctrl-click to select several rows').pack(side='left', padx=8)
+
+        right = ttk.Frame(tab, padding=(8, 0))
+        right.pack(side='left', fill='y')
+        lo = ttk.LabelFrame(right, text='Loadout', padding=6)
+        lo.pack(fill='x')
+        self.lure_var = tk.StringVar(value='standard')
+        for lure in LURES:
+            ttk.Radiobutton(lo, text=lure.title(), value=lure, variable=self.lure_var).pack(anchor='w')
+        ttk.Separator(lo).pack(fill='x', pady=4)
+        self.tool_vars = {t: tk.BooleanVar() for t in self.data.tools}
+        for t, v in self.tool_vars.items():
+            ttk.Checkbutton(lo, text=t, variable=v).pack(anchor='w')
+        ttk.Button(lo, text='Apply to selected', command=self._apply).pack(fill='x', pady=(6, 0))
+        ttk.Button(lo, text='Fill down from selected', command=self._fill_down).pack(fill='x')
+        self.pool_box = ttk.LabelFrame(right, text='Pools (untick = out of bounds)', padding=6)
+        self.pool_box.pack(fill='both', expand=True, pady=6)
+
+    def _build_results_tab(self, tab):
+        self.totals_var = tk.StringVar(value='Run the optimizer to see a plan.')
+        ttk.Label(tab, textvariable=self.totals_var, font=('TkDefaultFont', 10, 'bold'), wraplength=1100).pack(anchor='w')
+        cols = ('#', 'scene', 'pool', 'group', 'catch', 'fished', 'bites', 'mean s', 'p90 s')
+        self.res_tree = ttk.Treeview(tab, columns=cols, show='headings', height=14)
+        for c, w in zip(cols, (40, 150, 230, 190, 330, 60, 55, 60, 60)):
+            self.res_tree.heading(c, text=c.title() if c[0].isalpha() and ' ' not in c else c)
+            self.res_tree.column(c, width=w, stretch=c == 'catch')
+        self.res_tree.pack(fill='both', expand=True, pady=4)
+        ttk.Label(tab, text='Fished = share of runs that fish this stop (others caught its species earlier or already '
+                            'had 36). Times are over successful runs.').pack(anchor='w')
+        box = ttk.Frame(tab)
+        box.pack(fill='x')
+        self.skipped_text = tk.Text(box, height=1, wrap='word', foreground='#a33', relief='flat',
+                                    background=ttk.Style().lookup('TFrame', 'background'), state='disabled')
+        scroll = ttk.Scrollbar(box, command=self.skipped_text.yview)
+        self.skipped_text['yscrollcommand'] = scroll.set
+        scroll.pack(side='right', fill='y')
+        self.skipped_text.pack(side='left', fill='x', expand=True)
+        self.canvas = tk.Canvas(tab, height=190, background='white', highlightthickness=0)
+        self.canvas.pack(fill='x', pady=4)
+        self.canvas.bind('<Configure>', lambda e: self._histogram())
+
+    # ---------- route table ----------
+    def _selected(self):
+        return sorted(int(i) for i in self.tree.selection())
+
+    def _row_values(self, i):
+        s = self.route.stops[i]
+        excluded = f'  ({len(s.excluded_pools)} pool(s) out of bounds)' if s.excluded_pools else ''
+        return i + 1, s.scene + excluded, s.lure, ', '.join(s.tools) or '—'
+
+    def _refresh_table(self, select=None):
+        select = self._selected() if select is None else select
+        self.tree.delete(*self.tree.get_children())
+        for i in range(len(self.route.stops)):
+            self.tree.insert('', 'end', iid=str(i), values=self._row_values(i))
+        keep = [str(i) for i in select if i < len(self.route.stops)]
+        self.tree.selection_set(keep)
+        if keep:
+            self.tree.see(keep[0])
+        self._on_select()
+        self._set_title()
+        self._search()  # refresh the ✓ marks
+
+    def _build_scene_index(self):
+        """scene -> (searchable text, list label). The text holds the scene, its area, catch tables and every
+        collectible fish in them, with apostrophes normalized so "lady's veil" finds Lady’s Veil."""
+        index = {}
+        for sc, pools in self.data.scenes.items():
+            groups = [g for g in (self.data.group(p) for p in pools) if g]
+            names = sorted({g['name'] for g in groups})
+            fish = {f['name'] for g in groups for f in g['fish'] if f['collectible']}
+            zone = (pools[0]['map_zone'] or '').replace('_', ' ').title()
+            dead = all(self.data.pool_problem(p, lure) for p in pools for lure in LURES)
+            label = f"{sc}   ·   {zone or 'no area'}   ·   {', '.join(names) or 'no table'}" + ('   (no fishing)' if dead else '')
+            index[sc] = (norm(' '.join([sc, zone, *names, *fish])), label)
+        return index
+
+    def _search(self):
+        terms = norm(self.search_var.get()).split()
+        in_route = {s.scene for s in self.route.stops}
+        self.matches = [sc for sc in self.all_scenes if all(t in self.scene_index[sc][0] for t in terms)]
+        self.match_list.delete(0, 'end')
+        for sc in self.matches:
+            self.match_list.insert('end', ('✓ ' if sc in in_route else '    ') + self.scene_index[sc][1])
+        self.match_count.set(f'{len(self.matches)} room(s)')
+
+    def _focus_matches(self, _=None):
+        if self.matches:
+            self.match_list.focus_set()
+            self.match_list.selection_clear(0, 'end')
+            self.match_list.selection_set(0)
+            self.match_list.activate(0)
+
+    def _add(self, _=None):
+        picks = [self.matches[i] for i in self.match_list.curselection()]
+        if not picks and len(self.matches) == 1:  # Enter in the search box with one match left
+            picks = self.matches
+        if not picks:
+            return self.status.set('No room matches that search.' if not self.matches
+                                   else 'Pick a room in the list first.')
+        in_route = {s.scene for s in self.route.stops}
+        new = [sc for sc in picks if sc not in in_route]
+        sel = self._selected()
+        at = sel[-1] + 1 if sel else len(self.route.stops)
+        above = self.route.stops[at - 1] if at else None
+        for n, sc in enumerate(new):
+            self.route.stops.insert(at + n, Stop(sc, above.lure, list(above.tools)) if above else Stop(sc))
+        if new:
+            self._refresh_table([at + len(new) - 1])
+        dup = [sc for sc in picks if sc in in_route]
+        msg = f"Added {', '.join(new)}." if new else ''
+        if dup:
+            msg += f" {', '.join(dup)} already in the route (each pool is fished once)."
+        self.status.set(msg.strip())
+
+    def _remove(self):
+        sel = self._selected()
+        for i in reversed(sel):
+            del self.route.stops[i]
+        self._refresh_table([min(sel[0], len(self.route.stops) - 1)] if sel and self.route.stops else [])
+
+    def _move(self, d):
+        sel, stops = self._selected(), self.route.stops
+        if not sel or (d < 0 and sel[0] == 0) or (d > 0 and sel[-1] == len(stops) - 1):
+            return
+        for i in (sel if d < 0 else reversed(sel)):
+            stops[i], stops[i + d] = stops[i + d], stops[i]
+        self._refresh_table([i + d for i in sel])
+
+    # ---------- loadout and pools ----------
+    def _on_select(self, _=None):
+        sel = self._selected()
+        if sel:
+            s = self.route.stops[sel[0]]
+            self.lure_var.set(s.lure)
+            for t, v in self.tool_vars.items():
+                v.set(t in s.tools)
+        self._show_pools(sel)
+
+    def _apply(self):
+        sel = self._selected()
+        if not sel:
+            return self.status.set('Select the rows to change first.')
+        tools = [t for t, v in self.tool_vars.items() if v.get()]
+        for i in sel:
+            self.route.stops[i].lure, self.route.stops[i].tools = self.lure_var.get(), list(tools)
+        self._refresh_table(sel)
+        self.status.set(f'Loadout applied to {len(sel)} stop(s).')
+
+    def _fill_down(self):
+        sel = self._selected()
+        if not sel:
+            return self.status.set('Select the row to copy from first.')
+        src = self.route.stops[sel[0]]
+        below = self.route.stops[sel[0] + 1:]
+        for s in below:
+            s.lure, s.tools = src.lure, list(src.tools)
+        self._refresh_table(sel)
+        self.status.set(f'Copied the loadout of stop {sel[0] + 1} to the {len(below)} stop(s) below it.')
+
+    def _show_pools(self, sel):
+        for w in self.pool_box.winfo_children():
+            w.destroy()
+        if len(sel) != 1:
+            ttk.Label(self.pool_box, text='Select one stop to see its pools.').pack(anchor='w')
+            return
+        i = sel[0]
+        stop = self.route.stops[i]
+        for p in self.data.scenes[stop.scene]:
+            group = self.data.group(p)
+            problem = self.data.pool_problem(p, stop.lure)
+            text = f"{p['object']}  (width {p['width']:g})\n    {group['name'] if group else 'no table'}"
+            if problem:
+                text += f"  —  can't fish: {problem}"
+            var = tk.BooleanVar(value=not is_excluded(stop, p))
+            ttk.Checkbutton(self.pool_box, text=text, variable=var,
+                            command=lambda p=p, v=var: self._toggle_pool(i, p, v.get())).pack(anchor='w')
+
+    def _toggle_pool(self, i, pool, usable):
+        stop = self.route.stops[i]
+        stop.excluded_pools = [e for e in stop.excluded_pools
+                               if not (e[0] == pool['object'] and abs(e[1] - pool['width']) < 0.005)]
+        if not usable:
+            stop.excluded_pools.append([pool['object'], pool['width']])
+        self.tree.item(str(i), values=self._row_values(i))  # not a full refresh: that would rebuild this checkbox
+
+    # ---------- files and settings ----------
+    def _load_settings(self):
+        self.obj_var.set(self.route.objective)
+        self.acc_var.set(self.route.accuracy)
+        self.min_var.set(round(self.route.min_success * 100))
+
+    def _sync_settings(self):
+        self.route.objective, self.route.accuracy = self.obj_var.get(), self.acc_var.get()
+        try:
+            self.route.min_success = self.min_var.get() / 100
+        except tk.TclError:  # spinbox holds non-numbers
+            self.route.min_success = -1  # validate() reports it
+
+    def _set_title(self):
+        self.root.title(f"Silksong fishing route — {os.path.basename(self.path) if self.path else 'untitled'}")
+
+    def _snapshot(self):
+        self._sync_settings()
+        return json.dumps(self.route.to_dict(), sort_keys=True)
+
+    def _mark_saved(self):
+        self.saved = self._snapshot()
+
+    def _confirm_discard(self, title):
+        """True if it's fine to replace the current route: unchanged, saved now, or the user chose not to save."""
+        if self._snapshot() == self.saved:
+            return True
+        answer = messagebox.askyesnocancel(title, 'The route has unsaved changes. Save them first?')
+        if answer is None:
+            return False
+        return bool(self._save()) if answer else True
+
+    def _close(self):
+        if self._confirm_discard('Close'):
+            self.root.destroy()
+
+    def _new(self):
+        if not self._confirm_discard('New route'):
+            return
+        self.route, self.path = Route(), None
+        self._load_settings()
+        self._refresh_table([])
+        self._mark_saved()
+
+    def _open(self):
+        if not self._confirm_discard('Open route'):
+            return
+        path = filedialog.askopenfilename(initialdir=ROUTES, filetypes=[('Route', '*.json')])
+        if not path:
+            return
+        try:
+            self.route = Route.load(path, self.data)
+        except (RouteError, OSError) as e:
+            return messagebox.showerror('Cannot open route', str(e))
+        self.path = path
+        self._load_settings()
+        self._refresh_table([])
+        self._mark_saved()
+        self.status.set(f'Opened {path}.')
+
+    def _save(self, ask=False):
+        self._sync_settings()
+        try:
+            validate(self.route, self.data)
+        except RouteError as e:
+            return messagebox.showerror('Cannot save route', str(e))
+        path = self.path
+        if ask or not path:
+            os.makedirs(ROUTES, exist_ok=True)
+            path = filedialog.asksaveasfilename(initialdir=ROUTES, defaultextension='.json',
+                                                filetypes=[('Route', '*.json')])
+            if not path:
+                return
+        self.route.save(path)
+        self.path = path
+        self._mark_saved()
+        self._set_title()
+        self.status.set(f'Saved {path}.')
+        return True
+
+    # ---------- running ----------
+    def _run(self):
+        if self.worker and self.worker.is_alive():
+            return
+        self._sync_settings()
+        try:
+            validate(self.route, self.data)
+        except RouteError as e:
+            return messagebox.showerror('Route has problems', str(e))
+        stops, skipped = resolve(self.route, self.data)
+        r = self.route
+        self.run_btn.state(['disabled'])
+        self.progress['value'] = 0
+        self.status.set('Searching…')
+        self.worker = threading.Thread(target=self._work, args=(stops, skipped, r.objective, r.min_success, r.accuracy),
+                                       daemon=True)
+        self.worker.start()
+        self.after(100, self._poll)
+
+    def _work(self, stops, skipped, objective, min_success, accuracy):
+        """Runs off the UI thread; talks to it only through the queue."""
+        try:
+            out = optimize(stops, self.data, objective, min_success, accuracy, preset=self.preset,
+                           progress=lambda f, s: self.queue.put(('progress', f, s)))
+            self.queue.put(('done', stops, skipped, out, objective, min_success))
+        except Infeasible as e:
+            self.queue.put(('error', 'Not enough species', str(e)))
+        except Exception:  # surface anything unexpected instead of dying silently in the thread
+            self.queue.put(('error', 'Optimizer failed', traceback.format_exc()))
+
+    def _poll(self):
+        finished = False
+        while not self.queue.empty():
+            msg = self.queue.get_nowait()
+            if msg[0] == 'progress':
+                self.progress['value'] = msg[1] * 100
+                self.status.set('Checking the best plans…' if msg[1] >= 1 else f'Searching… best so far {mmss(msg[2])}')
+            elif msg[0] == 'done':
+                self._show_results(*msg[1:])
+                finished = True
+            else:
+                messagebox.showerror(msg[1], msg[2])
+                self.status.set(msg[1])
+                finished = True
+        if finished:
+            self.run_btn.state(['!disabled'])
+            self.progress['value'] = 0
+        else:
+            self.after(100, self._poll)
+
+    # ---------- results ----------
+    def _show_results(self, stops, skipped, out, objective, min_success):
+        r = out.result
+        stats = ' · '.join(f'{k.upper() if k != "mean" else "Mean"} {mmss(r.stat(k))}' for k in OBJECTIVES)
+        text = f'Success {r.success_rate:.1%} · {stats} · {len(set(out.plan.values()))} stops · ' \
+               f'{out.evaluations} plans searched (goal: {objective})'
+        if not out.feasible:
+            text = f'No plan reached {min_success:.0%} success; this is the safest plan found.  ' + text
+        self.totals_var.set(text)
+        self.res_tree.delete(*self.res_tree.get_children())
+        for row in report(stops, out):
+            self.res_tree.insert('', 'end', values=(
+                row['route_index'] + 1, row['scene'], f"{row['pool']} (width {row['width']:g})", row['group'],
+                ', '.join(row['species']), f"{row['fished_share']:.0%}", f"{row['bites_mean']:.1f}",
+                f"{row['time_mean']:.0f}", f"{row['time_p90']:.0f}"))
+        lines = [f'Stop {i + 1} ({scene}) has no usable pool: ' + '; '.join(f'{k}: {v}' for k, v in reasons.items())
+                 for i, scene, reasons in skipped]
+        t = self.skipped_text
+        t.configure(state='normal', height=min(max(len(lines), 1), 4))  # grows to 4 lines, then scrolls
+        t.delete('1.0', 'end')
+        t.insert('1.0', '\n'.join(lines))
+        t.configure(state='disabled')
+        self.hist_data = (r.total[r.success], r.stat('mean'), r.stat('p90'))
+        self._histogram()
+        self.tabs.select(self.results_tab)
+        self.status.set('Done.')
+
+    def _histogram(self):
+        c = self.canvas
+        c.delete('all')
+        if not self.hist_data or not self.hist_data[0].size:
+            return
+        t, mean, p90 = self.hist_data
+        W, H, pad, base = max(c.winfo_width(), 300), max(c.winfo_height(), 120), 30, 20
+        counts, edges = np.histogram(t, bins=30)
+        span = (edges[-1] - edges[0]) or 1
+
+        def x(v):
+            return pad + (v - edges[0]) / span * (W - 2 * pad)
+        top = counts.max()
+        for n, lo, hi in zip(counts, edges[:-1], edges[1:]):
+            c.create_rectangle(x(lo), H - base - n / top * (H - base - 25), x(hi) - 1, H - base, fill='#7a9cc6', width=0)
+        c.create_line(pad, H - base, W - pad, H - base)
+        c.create_text(pad, H - base + 10, text=mmss(edges[0]), anchor='w')
+        c.create_text(W - pad, H - base + 10, text=mmss(edges[-1]), anchor='e')
+        for v, label, color in ((mean, 'mean', '#222'), (p90, 'P90', '#c33')):
+            c.create_line(x(v), 12, x(v), H - base, fill=color, dash=(4, 2))
+            c.create_text(x(v) + 3, 12, text=f'{label} {mmss(v)}', anchor='nw', fill=color)
+        c.create_text(W / 2, H - base + 10, text='total fishing time (successful runs)')
+
+
+def main():
+    root = tk.Tk()
+    root.geometry('1250x780')
+    App(root, GameData())
+    root.mainloop()
