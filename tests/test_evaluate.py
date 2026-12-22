@@ -122,3 +122,14 @@ def test_same_seed_same_result():
     plan = {'Mandara': 0, 'Raggle': 1}
     a, b = (Evaluator(stops, DATA, 200, seed=9).run(plan) for _ in range(2))
     assert np.array_equal(a.total, b.total)
+
+
+def test_cast_stats():
+    stops = route_stops(('shellwood_01',), ('greymoor_08',))
+    res = Evaluator(stops, DATA, 500, seed=2).run({'Mandara': 0, 'Raggle': 1})
+    ok = res.success
+    assert (res.casts == res.stop_bites.sum(1)).all() and (res.casts[ok] >= 1).all()
+    assert res.stat('mean', res.casts) == pytest.approx(res.casts[ok].mean())
+    assert res.stat('mean', res.casts) <= res.stat('p90', res.casts) <= res.stat('p95', res.casts)
+    assert res.time_per_cast() == pytest.approx(res.total[ok].sum() / res.casts[ok].sum())
+    assert 10 < res.time_per_cast() < 25  # Fishing Mechanics §9: about 12-20 s a bite

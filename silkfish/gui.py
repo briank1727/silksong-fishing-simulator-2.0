@@ -130,6 +130,13 @@ class App(ttk.Frame):
     def _build_results_tab(self, tab):
         self.totals_var = tk.StringVar(value='Run the optimizer to see a plan.')
         ttk.Label(tab, textvariable=self.totals_var, font=('TkDefaultFont', 10, 'bold'), wraplength=1100).pack(anchor='w')
+        cols = ('stat', 'time', 'seconds', 'casts')
+        self.stats_tree = ttk.Treeview(tab, columns=cols, show='headings', height=len(OBJECTIVES), selectmode='none')
+        for c, head, w in zip(cols, ('Statistic', 'Total time', 'Seconds', 'Casts'), (110, 100, 90, 80)):
+            self.stats_tree.heading(c, text=head)
+            self.stats_tree.column(c, width=w, anchor='w' if c == 'stat' else 'e', stretch=False)
+        self.stats_tree.tag_configure('goal', font=('TkDefaultFont', 9, 'bold'))
+        self.stats_tree.pack(anchor='w', pady=4)
         cols = ('#', 'scene', 'pool', 'group', 'catch', 'fished', 'bites', 'mean s', 'p90 s')
         self.res_tree = ttk.Treeview(tab, columns=cols, show='headings', height=14)
         for c, w in zip(cols, (40, 150, 230, 190, 330, 60, 55, 60, 60)):
@@ -428,12 +435,16 @@ class App(ttk.Frame):
     # ---------- results ----------
     def _show_results(self, stops, skipped, out, objective, min_success):
         r = out.result
-        stats = ' · '.join(f'{k.upper() if k != "mean" else "Mean"} {mmss(r.stat(k))}' for k in OBJECTIVES)
-        text = f'Success {r.success_rate:.1%} · {stats} · {len(set(out.plan.values()))} stops · ' \
-               f'{out.evaluations} plans searched (goal: {objective})'
+        text = f'Success {r.success_rate:.1%}   ·   {len(set(out.plan.values()))} stops   ·   ' \
+               f'{r.time_per_cast():.1f} s per cast   ·   {out.evaluations} plans searched'
         if not out.feasible:
-            text = f'No plan reached {min_success:.0%} success; this is the safest plan found.  ' + text
+            text = f'No plan reached {min_success:.0%} success; this is the safest plan found.\n' + text
         self.totals_var.set(text)
+        self.stats_tree.delete(*self.stats_tree.get_children())
+        for k in OBJECTIVES:
+            name = ('Mean' if k == 'mean' else k.upper()) + ('  (goal)' if k == objective else '')
+            self.stats_tree.insert('', 'end', values=(name, mmss(r.stat(k)), f'{r.stat(k):.0f}', f'{r.stat(k, r.casts):.0f}'),
+                                   tags=('goal',) if k == objective else ())
         self.res_tree.delete(*self.res_tree.get_children())
         for row in report(stops, out):
             self.res_tree.insert('', 'end', values=(

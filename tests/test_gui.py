@@ -105,6 +105,10 @@ def test_run_shows_results_and_skipped_scenes(app):
     app._poll()
     assert app.res_tree.get_children()
     assert 'Success' in app.totals_var.get()
+    assert 's per cast' in app.totals_var.get()
+    rows = [app.stats_tree.item(i, 'values') for i in app.stats_tree.get_children()]
+    assert [r[0] for r in rows] == ['Mean  (goal)', 'P75', 'P90', 'P95']  # route objective defaults to mean
+    assert all(':' in r[1] and r[2].isdigit() and r[3].isdigit() for r in rows)
     skipped_text = app.skipped_text.get('1.0', 'end')
     assert 'dock_02' in skipped_text and 'Lava Lure' in skipped_text
     assert skipped_text.count('has no usable pool') > 4 and int(app.skipped_text['height']) == 4  # scrolls

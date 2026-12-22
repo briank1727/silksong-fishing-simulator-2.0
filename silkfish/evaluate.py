@@ -99,12 +99,21 @@ class Result:
     def success_rate(self):
         return float(self.success.mean())
 
-    def stat(self, objective):
-        """Total time over successful runs: 'mean' or a percentile key; inf if no run succeeded."""
-        t = self.total[self.success]
+    @property
+    def casts(self):
+        """(N,) casts per run: every bite, one-off catches included; Lifeblood rerolls aren't casts."""
+        return self.stop_bites.sum(1)
+
+    def stat(self, objective, values=None):
+        """Total time (or `values`, e.g. casts) over successful runs: 'mean' or a percentile key; inf if none."""
+        t = (self.total if values is None else values)[self.success]
         if not t.size:
             return float('inf')
         return float(t.mean()) if objective == 'mean' else float(np.percentile(t, PERCENTILES[objective]))
+
+    def time_per_cast(self):
+        casts = self.casts[self.success].sum()
+        return float(self.total[self.success].sum() / casts) if casts else float('inf')
 
     def score(self, objective, min_success):
         return self.stat(objective) if self.success_rate >= min_success else float('inf')
