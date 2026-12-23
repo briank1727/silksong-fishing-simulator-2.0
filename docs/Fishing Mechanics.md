@@ -45,7 +45,7 @@ The current lure is `PlayerData.LinecasterToolState` (Check Type, [L1780](../../
 | Value | Lure | Fish it can catch |
 |---|---|---|
 | 0 | Standard | Fish that don't need a particular lure |
-| 1 | Lava Lure | Fish that don't need a particular lure. No fish in the game requires it, so its only use is fishing in lava. Works **only in lava**; in water it sinks and catches nothing ([L2537](../../FSMDump/Lure%20FSM.txt#L2537)). |
+| 1 | Lava Lure | Fish that don't need a particular lure. No fish in the game requires it, so its only use is fishing in lava. Works **only in lava**; in water it sinks and catches nothing ([L2537](../../FSMDump/Lure%20FSM.txt#L2537)). Otherwise it behaves exactly like the Standard lure: lifeblood fish get weight 0 (§3.2), and there are no rerolls (§3.4). `Is Lava Lure` is only read where the lure enters a liquid (Water Enter, Lava Enter, Lava Fall Enter), never during the fish roll. |
 | 2 | Lifeblood Lure | **Only** lifeblood fish (§3.4). In the code this lure is called "Lifeblood", and in the FSM it's called "Locket". |
 
 **Where nothing can be caught** (Water Enter, [L610](../../FSMDump/Lure%20FSM.txt#L610)):
@@ -62,7 +62,10 @@ The current lure is `PlayerData.LinecasterToolState` (Check Type, [L1780](../../
 ### 3.1 Which table is used
 1. **One-off catch.** Some pools have a `reelbugGroupPersistent` table (the code comments it as "one-off linecaster catches, eg. rosary strings"). Until you've caught from it, each cast rolls `Random.Range(1, 100) <= chance` ([L60](../../ExportedProject/Assets/Scripts/Assembly-CSharp/ReelbugSource.cs#L60)).
    - Unity's integer `Random.Range` doesn't include the maximum, so the roll is 1–99. The real chance is **chance / 99**, and 100 at a chance of 99 or more.
-   - It's marked as caught **the moment it's rolled**, not when you land it (`caughtReelbugPersistent = true` before returning, [L62](../../ExportedProject/Assets/Scripts/Assembly-CSharp/ReelbugSource.cs#L62)). It never rolls again, so if that bite escapes, or the Lifeblood Lure rerolls it away (§3.4), the one-off is gone. That flag is saved through the pool's `PersistentBoolItem`; I haven't checked whether that save is permanent or reset on death.
+   - It's marked as caught **the moment it's rolled**, not when you land it (`caughtReelbugPersistent = true` before returning, [L62](../../ExportedProject/Assets/Scripts/Assembly-CSharp/ReelbugSource.cs#L62)). It never rolls again, so if that bite escapes, or the Lifeblood Lure rerolls it away (§3.4), the one-off is gone.
+   - **The loss is permanent.** The flag is saved through a `PersistentBoolItem` on the pool's object ([ReelbugSource.cs:33-47](../../ExportedProject/Assets/Scripts/Assembly-CSharp/ReelbugSource.cs#L33-L47)). In all 11 one-off pools it has `IsSemiPersistent: 0` (read from the scene bundles), so it survives death, benches and save-quits.
+   - **It belongs to the pool, not the table.** The one-off table, its chance and the caught flag are all fields of the pool's `ReelbugSource`. Pools that share a one-off table each have their own flag: rolling Item Rosary String Frayed at bonegrave leaves it available at greymoor_15 and shadow_27.
+   - **The same item can also be in the normal table.** At bonegrave, Rosary String Frayed is both the one-off (20.2% per cast) and a normal entry in the Bonegrave table (2.6% at fresh pity). Catching it from the normal table doesn't set the flag, so you can get it there first (about 13% of the time from fresh pity) and still get the one-off copy later. Other one-off items appear in normal tables of other pools, and those copies never run out: Shard Pouch (Lava Dock Mid 13.2%, Lava Dock High 2.5%), Rosary String Medium (Citadel Towers High 3.0%) and Rosary String Frayed (Citadel Towers Low 2.9%).
 2. **The pool's own table** (`reelbugGroup`), if it has one.
 3. **Otherwise, the map zone's default table** ([L69](../../ExportedProject/Assets/Scripts/Assembly-CSharp/ReelbugSource.cs#L69)).
 
@@ -80,7 +83,11 @@ P(i)  = weight_i / T                  for every fish except the heaviest
 P(hv) = (weight_hv + zeros) / T       for the heaviest fish
 ```
 
-When two or more fish tie for heaviest, the one that comes last in the table gets the bonus. That's because .NET sorts lists of 4–16 items with insertion sort, which keeps equal weights in table order. For exactly 3 items .NET uses a short fixed sequence of swaps instead, and that can flip equal weights.
+**Heaviest means the current weight, pity included.** The sort ([Probability.cs:143](../../ExportedProject/Assets/Scripts/Assembly-CSharp/Probability.cs#L143)) compares the weights used for this roll, so the bonus moves to whichever fish has grown heaviest. Junk is treated like any other fish and can take it: in the four Bay Blue Island tables the heaviest non-lifeblood entry is junk, which gets **87.5%** with a Standard lure (Bay Mansion Basement: 25%).
+
+When two or more fish tie for heaviest, the one that comes last in the table gets the bonus. The sort compares weight only, so ties stay in whatever order .NET's `List.Sort` leaves them: lists of 4–16 items use insertion sort, which keeps equal weights in table order. For exactly 3 items .NET uses a short fixed sequence of swaps instead, and that can flip equal weights; above 16 items it uses introsort, whose tie order is hard to predict (only the unused Test Reelbug Junk table is that large). Two fish with the same base weight that are both skipped grow by the same 1.4×, so a tie lasts until one of them is caught. Every lifeblood table has 4–16 entries.
+
+**The zero is only for the roll.** The lure check writes 0 into `probabilities`, the array used for this roll. The pity weights in `baseProbabilities` are never zeroed, so a lifeblood fish you can't catch keeps growing ×1.4 on every roll ([L66](../../ExportedProject/Assets/Scripts/Assembly-CSharp/ReelbugGroup.cs#L66)). If you switch to the Lifeblood Lure on the same table later in the session, that fish starts with the built-up weight (about 29× its base after 10 rolls), so its first catches come fast and with few rerolls.
 
 **Why it matters.** Using a lure that a fish requires but you don't have zeroes that fish's weight, which gives the table's heaviest fish +1. Two tables also have a weight-0 entry built in: Lava Fields Right and Lava Fields_Mid.
 
@@ -127,6 +134,18 @@ expected rerolls ≈ (1 / p) − 1    where p = lifeblood fish weight / (lifeblo
 ```
 
 This is an upper bound, because p grows with each reroll.
+
+**Each reroll costs real time.** Locket Retry's `Wait` has `realTime: False`, so it runs a full 0.5 s on the game clock. The other states in the loop (Get Reelbug Reference, Splash Surface Child Fallback, Interest Score) have no waits and run at once. The rerolls happen before the wait for the bite starts, so their time adds straight onto that cast. Simulated first cast from fresh pity (50,000 runs each):
+
+| Table | Rerolls (mean) | Time added |
+|---|---|---|
+| Bay Kelp Deep (one lifeblood fish) | 3.7 | 1.9 s |
+| Bay Kelp East | 2.4 | 1.2 s |
+| Bay Blue Island (mostly lifeblood) | 0.5 | 0.3 s |
+
+Later casts in a session need fewer, because each rejected roll raises the lifeblood fish's pity, while the rejected fish reset when picked.
+
+**Only the Lifeblood Lure rerolls.** The test reads `Is Locket Lure` alone; the Lava Lure is never checked here (§2).
 
 **Which lifeblood fish you land.** A failed reroll multiplies every lifeblood fish's weight by the same 1.4, so their ratios to each other never change. The fish you land is therefore picked in proportion to the lifeblood fish's weights alone. [catch_tables.csv](catch_tables.csv) lists these as the `chance_lifeblood` column.
 
@@ -235,8 +254,11 @@ P(short) = (50 + B) / 100
 | +25 | 75% |
 
 ### 5.3 Tool multipliers
-- **Attraction** ([L2881](../../FSMDump/Lure%20FSM.txt#L2881)): both ends of the range are multiplied by a random **0.7–0.95** (mean 0.825). The minimum is clamped to 2 s.
+- **Attraction** ([L2881](../../FSMDump/Lure%20FSM.txt#L2881)): both ends of the range are multiplied by a random **0.7–0.95** (mean 0.825). The minimum is clamped to 2 s, but that never binds: the smallest possible minimum is 3 × 0.7 = 2.1 s.
 - **Repulsion** ([L2906](../../FSMDump/Lure%20FSM.txt#L2906)): both ends are multiplied by a random **1.1–1.2** (mean 1.15).
+- **Both multipliers are uniform.** They come from PlayMaker's `RandomFloat`, which is `Random.Range(min, max)` ([RandomFloat.cs:31](../../ExportedProject/Assets/Scripts/Assembly-CSharp/HutongGames/PlayMaker/Actions/RandomFloat.cs#L31)).
+- **One draw scales both ends.** The multiplier is drawn once and applied to the minimum and the maximum, then the wait is drawn uniformly inside the scaled range. The multiplier is uniform but the final wait isn't (it's the product of two uniform draws); its mean is still the multiplier's mean times the unscaled mean.
+- **They stack.** A fish attracted by one equipped tool and repelled by another goes through both states, so its range is scaled by both draws (0.77–1.14 overall), while the interest bonuses cancel (+10 − 10).
 
 The actual wait is uniform within the final range (Wait Start, [L2938](../../FSMDump/Lure%20FSM.txt#L2938)).
 
@@ -331,4 +353,7 @@ Example: a normal pool starting with 10 fish, open water, no tools, all Normal f
 
 - **Bench reset reach.** Which FSMs receive `BENCHREST`, and whether resting refills pools in other rooms, wasn't traced. §4.3 assumes it only reaches the room you're in.
 - **Raycast layer.** Layer 8 is assumed to be terrain.
+- **One-off save IDs.** All 11 one-off pools store an empty `PersistentBoolItem` ID; the game is assumed to fill it in from the pool's scene and object name. At the 3 lava one-off pools the object holds two save components, and the semi-persistent one is assumed to be the fish count (§3.1).
+- **Sort implementation.** The tie rule in §3.2 assumes Unity's runtime uses the .NET reference `List.Sort`.
+- **PlayMaker frame cost.** Whether each state change in the Lifeblood reroll loop costs an extra frame (about 0.017 s at 60 fps) wasn't checked (§3.4).
 - **In-game testing.** The §9 times come from a simulation of the FSM logic, not from timing the game.
