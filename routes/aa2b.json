@@ -256,14 +256,6 @@
    "excluded_pools": []
   },
   {
-   "scene": "hang_10",
-   "lure": "standard",
-   "tools": [
-    "Volt Filament"
-   ],
-   "excluded_pools": []
-  },
-  {
    "scene": "hang_09",
    "lure": "standard",
    "tools": [

@@ -1,0 +1,197 @@
+{
+ "version": 1,
+ "stops": [
+  {
+   "scene": "bay_mansion",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_island_clam",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_island_test",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_fort_01",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_fort_02",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_01",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "shadow_13",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "shadow_18",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "aqueduct_03",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "aqueduct_06",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "greymoor_08",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "greymoor_12",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "greymoor_15b",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "dust_barb",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "dust_04",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "dust_05",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "shadow_09",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "shadow_weavehome",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "wisp_07",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "wisp_02",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "hang_13",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "arborium_05",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "arborium_09",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "weave_07",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "weave_03",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "weave_11",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "aqueduct_05_festival",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_05",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bone_east_07",
+   "lure": "lava",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bone_east_08",
+   "lure": "lava",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bone_east_14",
+   "lure": "lava",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bone_east_lavachallenge",
+   "lure": "lava",
+   "tools": [],
+   "excluded_pools": []
+  }
+ ]
+}
