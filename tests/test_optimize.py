@@ -62,6 +62,15 @@ def test_report_lists_fished_stops_in_route_order():
     assert all(0 <= r['fished_share'] <= 1 and r['time_p90'] >= 0 for r in rows)
 
 
+@pytest.mark.parametrize('target', [1, 20, 40])
+def test_custom_target(target):
+    from silkfish.optimize import skip_savings
+    out = optimize(STOPS, DATA, preset=Preset(sims=40, seconds=0.2, restarts=1, final_sims=100), target=target)
+    assert len(out.plan) == target
+    assert (out.result.caught[out.result.success].sum(1) == target).all()
+    assert len(skip_savings(STOPS, DATA, out, 'mean', n_sims=50)) == target
+
+
 def test_infeasible_route_is_refused():
     stops = resolve(Route([Stop('shellwood_01')]), DATA)[0]
     with pytest.raises(Infeasible):

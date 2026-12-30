@@ -1,0 +1,419 @@
+{
+ "version": 1,
+ "name": "ab_undersea_no_clambite_cove",
+ "created": "2026-12-28T18:24:53",
+ "route_file": "ab_undersea.json",
+ "route": {
+  "version": 1,
+  "stops": [
+   {
+    "scene": "bay_island_test",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": [
+     [
+      "Surface Water Region Right",
+      1416.17
+     ],
+     [
+      "Surface Water Region Mid",
+      305.57
+     ]
+    ]
+   },
+   {
+    "scene": "bay_01",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_island_tavern",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_island_pillars",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_fort_01",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_fort_02",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_cave_01",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_cave_05",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_cave_02",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_treasure_island",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_mansion",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   }
+  ]
+ },
+ "objective": "mean",
+ "accuracy": "normal",
+ "min_success": 0.95,
+ "target": 12,
+ "feasible": true,
+ "success_rate": 1.0,
+ "stops_fished": 7,
+ "time_per_cast": 14.447744711675627,
+ "evaluations": 8512,
+ "stats": {
+  "mean": {
+   "time": 258.5264990962525,
+   "casts": 17.8939
+  },
+  "p75": {
+   "time": 286.7442007106651,
+   "casts": 20.0
+  },
+  "p90": {
+   "time": 322.5788705646186,
+   "casts": 22.0
+  },
+  "p95": {
+   "time": 344.9117977407711,
+   "casts": 23.0
+  }
+ },
+ "plan": [
+  {
+   "stop": 0,
+   "route_index": 0,
+   "scene": "bay_island_test",
+   "pool": "Surface Water Region Left",
+   "width": 1895.45,
+   "group": "Bay Reef Left",
+   "lure": "standard",
+   "species": [
+    "Shell Hermit"
+   ],
+   "fished_share": 1.0,
+   "bites_mean": 1.8143,
+   "time_mean": 26.50754333876741,
+   "time_p90": 50.783072484349425
+  },
+  {
+   "stop": 3,
+   "route_index": 2,
+   "scene": "bay_island_tavern",
+   "pool": "Surface Water Region",
+   "width": 5251.97,
+   "group": "Bay Tavern",
+   "lure": "standard",
+   "species": [
+    "Salt Urchin"
+   ],
+   "fished_share": 1.0,
+   "bites_mean": 2.8502,
+   "time_mean": 40.90208311435048,
+   "time_p90": 80.46839957312339
+  },
+  {
+   "stop": 4,
+   "route_index": 3,
+   "scene": "bay_island_pillars",
+   "pool": "Surface Water Region",
+   "width": 5251.97,
+   "group": "Bay Pillars",
+   "lure": "standard",
+   "species": [
+    "Spindlefin"
+   ],
+   "fished_share": 0.6548,
+   "bites_mean": 2.1318,
+   "time_mean": 29.950784769948346,
+   "time_p90": 79.39806512022479
+  },
+  {
+   "stop": 7,
+   "route_index": 6,
+   "scene": "bay_cave_01",
+   "pool": "Surface Water Region",
+   "width": 40.65,
+   "group": "Bay Kelp Entrance",
+   "lure": "standard",
+   "species": [
+    "Slig"
+   ],
+   "fished_share": 0.502,
+   "bites_mean": 0.9994,
+   "time_mean": 14.674481952329833,
+   "time_p90": 42.89272022539731
+  },
+  {
+   "stop": 10,
+   "route_index": 8,
+   "scene": "bay_cave_02",
+   "pool": "Surface Water Region",
+   "width": 109.19,
+   "group": "Bay Kelp East",
+   "lure": "standard",
+   "species": [
+    "Laoma",
+    "Lydra",
+    "Sea Gel",
+    "Sorsha"
+   ],
+   "fished_share": 1.0,
+   "bites_mean": 5.9124,
+   "time_mean": 86.49580160008104,
+   "time_p90": 126.61967174294765
+  },
+  {
+   "stop": 11,
+   "route_index": 9,
+   "scene": "bay_treasure_island",
+   "pool": "Surface Water Region",
+   "width": 5251.97,
+   "group": "Bay Treasure Island",
+   "lure": "standard",
+   "species": [
+    "Red Grendis"
+   ],
+   "fished_share": 0.6762,
+   "bites_mean": 1.004,
+   "time_mean": 14.161488394463834,
+   "time_p90": 32.64411503374238
+  },
+  {
+   "stop": 12,
+   "route_index": 10,
+   "scene": "bay_mansion",
+   "pool": "Surface Water Region",
+   "width": 5251.97,
+   "group": "Bay Mansion",
+   "lure": "standard",
+   "species": [
+    "Cuegong",
+    "Flinnlin",
+    "Squibble"
+   ],
+   "fished_share": 0.9619,
+   "bites_mean": 3.1818,
+   "time_mean": 45.83431592631156,
+   "time_p90": 83.51729749551201
+  }
+ ],
+ "skipped": [],
+ "unplanned": [
+  {
+   "species": "Cone Hermit",
+   "rooms": [
+    "#1 bay_island_test (fished)"
+   ],
+   "luck": 0.2821
+  },
+  {
+   "species": "Pod Hermit",
+   "rooms": [
+    "#1 bay_island_test (fished)"
+   ],
+   "luck": 0.2343
+  },
+  {
+   "species": "Sea Criggle",
+   "rooms": [
+    "#2 bay_01"
+   ],
+   "luck": 0.0
+  }
+ ],
+ "skip": [
+  {
+   "species": "Sea Gel",
+   "route_index": 8,
+   "scene": "bay_cave_02",
+   "saved": 4.77750423247636
+  },
+  {
+   "species": "Spindlefin",
+   "route_index": 3,
+   "scene": "bay_island_pillars",
+   "saved": 1.530511686073396
+  },
+  {
+   "species": "Laoma",
+   "route_index": 8,
+   "scene": "bay_cave_02",
+   "saved": 0.5663007341156572
+  },
+  {
+   "species": "Lydra",
+   "route_index": 8,
+   "scene": "bay_cave_02",
+   "saved": 0.5657122197043805
+  },
+  {
+   "species": "Sorsha",
+   "route_index": 8,
+   "scene": "bay_cave_02",
+   "saved": 0.40216839567628426
+  },
+  {
+   "species": "Cuegong",
+   "route_index": 10,
+   "scene": "bay_mansion",
+   "saved": 0.0
+  },
+  {
+   "species": "Flinnlin",
+   "route_index": 10,
+   "scene": "bay_mansion",
+   "saved": 0.0
+  },
+  {
+   "species": "Squibble",
+   "route_index": 10,
+   "scene": "bay_mansion",
+   "saved": 0.0
+  },
+  {
+   "species": "Slig",
+   "route_index": 6,
+   "scene": "bay_cave_01",
+   "saved": -0.46036638277291786
+  },
+  {
+   "species": "Red Grendis",
+   "route_index": 9,
+   "scene": "bay_treasure_island",
+   "saved": -3.2625152445945957
+  },
+  {
+   "species": "Salt Urchin",
+   "route_index": 2,
+   "scene": "bay_island_tavern",
+   "saved": -7.802860778329574
+  },
+  {
+   "species": "Shell Hermit",
+   "route_index": 0,
+   "scene": "bay_island_test",
+   "saved": -12.399479547725633
+  }
+ ],
+ "histogram": {
+  "counts": [
+   6,
+   14,
+   56,
+   77,
+   147,
+   280,
+   455,
+   644,
+   720,
+   836,
+   877,
+   916,
+   966,
+   803,
+   714,
+   534,
+   484,
+   368,
+   302,
+   221,
+   175,
+   141,
+   89,
+   67,
+   34,
+   23,
+   17,
+   10,
+   10,
+   14
+  ],
+  "edges": [
+   127.89431297808983,
+   138.5027553667777,
+   149.11119775546558,
+   159.7196401441535,
+   170.32808253284136,
+   180.93652492152924,
+   191.54496731021715,
+   202.15340969890502,
+   212.7618520875929,
+   223.37029447628078,
+   233.97873686496865,
+   244.58717925365656,
+   255.19562164234443,
+   265.80406403103234,
+   276.4125064197202,
+   287.0209488084081,
+   297.62939119709597,
+   308.23783358578385,
+   318.8462759744717,
+   329.4547183631596,
+   340.0631607518475,
+   350.67160314053535,
+   361.2800455292233,
+   371.88848791791116,
+   382.49693030659904,
+   393.1053726952869,
+   403.7138150839748,
+   414.32225747266267,
+   424.9306998613506,
+   435.5391422500385,
+   446.14758463872636
+  ]
+ }
+}

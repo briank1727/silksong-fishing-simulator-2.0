@@ -11,7 +11,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 
 import numpy as np
 
-from .gamedata import LURES, ROOT, GameData, norm
+from .gamedata import LURES, ROOT, TARGET, GameData, norm
 from .optimize import optimize, report, skip_savings, unplanned
 from .suggest import suggest
 from .route import ACCURACIES, OBJECTIVES, Infeasible, Route, RouteError, Stop, is_excluded, resolve, validate
@@ -20,21 +20,22 @@ ROUTES = os.path.join(ROOT, 'routes')
 RESULTS = os.path.join(ROOT, 'results')
 RESULTS_VERSION = 1
 SETTINGS = os.path.join(ROOT, 'settings.json')
-DEFAULTS = {'objective': 'mean', 'accuracy': 'normal', 'min_success': 0.95}
+DEFAULTS = {'objective': 'mean', 'accuracy': 'normal', 'min_success': 0.95, 'target': TARGET}
 
 
 def load_settings(path=SETTINGS):
-    """Remembered goal, accuracy and minimum success; any missing or invalid value falls back to its default."""
+    """Remembered goal, accuracy, minimum success and target; any missing or invalid value falls back to its default."""
     try:
         with open(path, encoding='utf-8') as fh:
             d = json.load(fh)
     except (OSError, ValueError):
         d = {}
     d = d if isinstance(d, dict) else {}
-    ms = d.get('min_success')
+    ms, target = d.get('min_success'), d.get('target')
     return {'objective': d.get('objective') if d.get('objective') in OBJECTIVES else DEFAULTS['objective'],
             'accuracy': d.get('accuracy') if d.get('accuracy') in ACCURACIES else DEFAULTS['accuracy'],
-            'min_success': ms if isinstance(ms, (int, float)) and 0 < ms <= 1 else DEFAULTS['min_success']}
+            'min_success': ms if isinstance(ms, (int, float)) and 0 < ms <= 1 else DEFAULTS['min_success'],
+            'target': target if type(target) is int and target >= 1 else DEFAULTS['target']}
 
 
 def mmss(seconds):
@@ -59,7 +60,8 @@ class App(ttk.Frame):
         self.obj_var.set(s['objective'])
         self.acc_var.set(s['accuracy'])
         self.min_var.set(round(s['min_success'] * 100))
-        for v in (self.obj_var, self.acc_var, self.min_var):
+        self.target_var.set(s['target'])
+        for v in (self.obj_var, self.acc_var, self.min_var, self.target_var):
             v.trace_add('write', lambda *_: self._save_settings())
         self._refresh_table([])
         self._mark_saved()
@@ -97,6 +99,9 @@ class App(ttk.Frame):
             ttk.Button(bar, text=text, command=cmd).pack(side='left')
         ttk.Separator(bar, orient='vertical').pack(side='left', fill='y', padx=8)
         self.obj_var, self.acc_var, self.min_var = tk.StringVar(), tk.StringVar(), tk.IntVar()
+        self.target_var = tk.IntVar()
+        ttk.Label(bar, text='Target fish').pack(side='left')
+        ttk.Spinbox(bar, textvariable=self.target_var, from_=1, to=len(self.data.species), width=4).pack(side='left', padx=4)
         ttk.Label(bar, text='Goal').pack(side='left')
         ttk.Combobox(bar, textvariable=self.obj_var, values=OBJECTIVES, width=6, state='readonly').pack(side='left', padx=4)
         ttk.Label(bar, text='Accuracy').pack(side='left')
@@ -192,7 +197,7 @@ class App(ttk.Frame):
             self.res_tree.column(c, width=w, stretch=c == 'catch', anchor='w')
         self.res_tree.pack(fill='both', expand=True, pady=4)
         ttk.Label(tab, text='Fished = share of runs that fish this stop (others caught its species earlier or already '
-                            'had 36). Times are over successful runs.').pack(anchor='w')
+                            'reached the target). Times are over successful runs.').pack(anchor='w')
         extras = ttk.Frame(tab)
         extras.pack(fill='both', expand=True, pady=4)
         self.unplanned_tree = self._side_table(
@@ -214,7 +219,7 @@ class App(ttk.Frame):
         bar = self._toolbar(tab)
         self.suggest_btn = ttk.Button(bar, text='Suggest pools', command=self._suggest)
         self.suggest_btn.pack(side='left')
-        ttk.Label(bar, text='Uses the route and the Goal and Min success % from the Route tab.').pack(side='left', padx=8)
+        ttk.Label(bar, text='Uses the route and the Target fish, Goal and Min success % from the Route tab.').pack(side='left', padx=8)
         ttk.Label(tab, wraplength=1150, justify='left', text=(
             'Suggest pools screens every pool in a room your route doesn\'t visit, then re-optimizes the route with each '
             'of the best few per lure (5 Standard, 3 Lava, 1 Lifeblood; Fast accuracy, about a minute in all) and '
@@ -394,14 +399,20 @@ class App(ttk.Frame):
 
     # ---------- files and settings ----------
     def _settings(self):
-        """Current goal, accuracy and minimum success from the toolbar; ValueError if the success % is invalid."""
+        """Current settings from the toolbar; ValueError if the success % or target is invalid."""
         try:
             ms = self.min_var.get() / 100
         except tk.TclError:  # spinbox holds non-numbers
             ms = -1
         if not 0 < ms <= 1:
             raise ValueError('Min success % must be a whole number from 1 to 100.')
-        return {'objective': self.obj_var.get(), 'accuracy': self.acc_var.get(), 'min_success': ms}
+        try:
+            target = self.target_var.get()
+        except tk.TclError:
+            target = 0
+        if target < 1:
+            raise ValueError('Target fish must be a whole number of at least 1.')
+        return {'objective': self.obj_var.get(), 'accuracy': self.acc_var.get(), 'min_success': ms, 'target': target}
 
     def _save_settings(self):
         try:
@@ -489,8 +500,8 @@ class App(ttk.Frame):
         stops, skipped = resolve(self.route, self.data)
         self._set_busy(True)
         self.status.set('Searching…')
-        self.worker = threading.Thread(target=self._work, args=(stops, skipped, s['objective'], s['min_success'], s['accuracy']),
-                                       daemon=True)
+        self.worker = threading.Thread(target=self._work, daemon=True,
+                                       args=(stops, skipped, s['objective'], s['min_success'], s['accuracy'], s['target']))
         self.worker.start()
         self.after(100, self._poll)
 
@@ -510,14 +521,14 @@ class App(ttk.Frame):
         stops, _ = resolve(self.route, self.data)
         self._set_busy(True)
         self.status.set('Screening candidate pools…')
-        self.worker = threading.Thread(target=self._suggest_work, args=(stops, s['objective'], s['min_success']),
-                                       daemon=True)
+        self.worker = threading.Thread(target=self._suggest_work, daemon=True,
+                                       args=(stops, s['objective'], s['min_success'], s['target']))
         self.worker.start()
         self.after(100, self._poll)
 
-    def _suggest_work(self, stops, objective, min_success):
+    def _suggest_work(self, stops, objective, min_success, target=TARGET):
         try:
-            rows = suggest(self.route, stops, self.data, objective, min_success, preset=self.preset,
+            rows = suggest(self.route, stops, self.data, objective, min_success, preset=self.preset, target=target,
                            progress=lambda f, m: self.queue.put(('status', f, m)))
             self.queue.put(('suggested', rows, objective))
         except Infeasible as e:
@@ -537,10 +548,10 @@ class App(ttk.Frame):
         self.tabs.select(self.suggest_tab)
         self.status.set(f'Done: {len(rows)} pools checked.' if rows else 'No pool outside your route can be fished.')
 
-    def _work(self, stops, skipped, objective, min_success, accuracy):
+    def _work(self, stops, skipped, objective, min_success, accuracy, target=TARGET):
         """Runs off the UI thread; talks to it only through the queue."""
         try:
-            out = optimize(stops, self.data, objective, min_success, accuracy, preset=self.preset,
+            out = optimize(stops, self.data, objective, min_success, accuracy, preset=self.preset, target=target,
                            progress=lambda f, s: self.queue.put(('progress', f, s)))
             self.queue.put(('progress', 1.0, 0))
             extra = (unplanned(stops, self.data, out), skip_savings(stops, self.data, out, objective))
@@ -582,7 +593,7 @@ class App(ttk.Frame):
         self._render_results({
             'version': RESULTS_VERSION, 'name': None, 'created': datetime.now().isoformat(timespec='seconds'),
             'route_file': os.path.basename(self.path) if self.path else None, 'route': self.route.to_dict(),
-            'objective': objective, 'accuracy': accuracy, 'min_success': min_success, 'feasible': out.feasible,
+            'objective': objective, 'accuracy': accuracy, 'min_success': min_success, 'target': len(out.plan), 'feasible': out.feasible,
             'success_rate': r.success_rate, 'stops_fished': len(set(out.plan.values())),
             'time_per_cast': r.time_per_cast(), 'evaluations': out.evaluations,
             'stats': {k: {'time': r.stat(k), 'casts': r.stat(k, r.casts)} for k in OBJECTIVES},
@@ -599,7 +610,8 @@ class App(ttk.Frame):
         route = v['route_file'] or 'an unsaved route'
         self.results_name.set((f"{v['name']}  ·  " if v['name'] else '') + f"{route}  ·  {v['created'].replace('T', ' ')}")
         objective = v['objective']
-        text = f"Success {v['success_rate']:.1%}   ·   {v['stops_fished']} stops   ·   " \
+        # results saved before the target was a setting were all for 36
+        text = f"{v.get('target', 36)} fish   ·   Success {v['success_rate']:.1%}   ·   {v['stops_fished']} stops   ·   " \
                f"{v['time_per_cast']:.1f} s per cast   ·   {v['evaluations']} plans searched   ·   " \
                f"goal {objective}, {v['accuracy']} accuracy"
         if not v['feasible']:

@@ -4,7 +4,7 @@ import random
 from collections import Counter
 
 from .evaluate import Evaluator
-from .gamedata import LURES
+from .gamedata import LURES, TARGET
 from .optimize import PRESETS, chances, coupon, greedy, optimize
 from .route import FishingStop, check_feasible
 
@@ -48,9 +48,9 @@ def insert(stops, cand):
     return stops[:pos] + [cand] + stops[pos:]
 
 
-def estimate(stops):
+def estimate(stops, target=TARGET):
     """Greedy plan's expected bites (coupon estimate, no pity): a fast screen, not a time."""
-    plan, ch = greedy(stops, random.Random(0)), [chances(s) for s in stops]
+    plan, ch = greedy(stops, random.Random(0), target=target), [chances(s) for s in stops]
     by_stop = {}
     for sp, k in plan.items():
         by_stop.setdefault(k, []).append(ch[k][sp])
@@ -58,15 +58,15 @@ def estimate(stops):
 
 
 def suggest(route, stops, data, objective='mean', min_success=0.95, preset=None, quotas=None,
-            compare_sims=COMPARE_SIMS, progress=None):
+            compare_sims=COMPARE_SIMS, progress=None, target=TARGET):
     """Rows for the best candidates of each lure (QUOTAS), grouped by lure, best saving first. progress(fraction, message) is called between steps."""
-    check_feasible(stops)
+    check_feasible(stops, target)
     pr = preset or PRESETS['fast']
     cands = candidates(route, stops, data)
-    base = estimate(stops)
+    base = estimate(stops, target)
     screened = []
     for n, (c, at_end) in enumerate(cands):
-        screened.append((base - estimate(insert(stops, c)), c, at_end))
+        screened.append((base - estimate(insert(stops, c), target), c, at_end))
         if progress and n % 10 == 0:
             progress(0.2 * n / max(len(cands), 1), f'Screening {len(cands)} candidate pools…')
     quotas = QUOTAS if quotas is None else quotas
@@ -86,11 +86,11 @@ def suggest(route, stops, data, objective='mean', min_success=0.95, preset=None,
     for n, routes in enumerate([stops] + [insert(stops, c) for _, c, _ in top]):
         if progress:
             progress(0.2 + 0.75 * n / (len(top) + 1), 'Optimizing the route' + (' alone…' if n == 0 else f' with candidate {n} of {len(top)}…'))
-        out = optimize(routes, data, objective, min_success, preset=pr, seed=n)
+        out = optimize(routes, data, objective, min_success, preset=pr, seed=n, target=target)
         plans.append({sp: pos[id(routes[k])] for sp, k in out.plan.items()})
     if progress:
         progress(0.95, 'Comparing on shared luck…')
-    alone, *withs = Evaluator(combined, data, compare_sims, seed=11).run_many(plans)
+    alone, *withs = Evaluator(combined, data, compare_sims, seed=11, target=target).run_many(plans)
     rows = []
     for (est, c, at_end), res, plan in zip(top, withs, plans[1:]):
         k = pos[id(c)]

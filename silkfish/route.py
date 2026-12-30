@@ -121,10 +121,10 @@ def resolve(route, data):
     return stops, skipped
 
 
-def check_feasible(stops):
-    """Species the stops can give; raises Infeasible if fewer than TARGET."""
+def check_feasible(stops, target=TARGET):
+    """Species the stops can give; raises Infeasible if fewer than `target`."""
     reachable = frozenset().union(*(s.species for s in stops))
-    if len(reachable) < TARGET:
-        raise Infeasible(f'This route can reach only {len(reachable)} of {TARGET} species. '
+    if len(reachable) < target:
+        raise Infeasible(f'This route can reach only {len(reachable)} of {target} species. '
                          'Add more pools to your route.')
     return reachable

@@ -1,0 +1,254 @@
+{
+ "version": 1,
+ "stops": [
+  {
+   "scene": "bay_island_test",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": [
+    [
+     "Surface Water Region Right",
+     1416.17
+    ],
+    [
+     "Surface Water Region Mid",
+     305.57
+    ]
+   ]
+  },
+  {
+   "scene": "bay_01",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_island_tavern",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_island_pillars",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_cave_01",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_cave_05",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_cave_02",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_treasure_island",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_mansion",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "shadow_02",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "shadow_13",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "shadow_18",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "greymoor_03",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "greymoor_13",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "greymoor_15",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "greymoor_15b",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "dust_02",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "dust_10",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "dust_04",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "dust_05",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "wisp_02",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "weave_03",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "shadow_24",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "crawl_02",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "peak_05e",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "peak_06",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "slab_03",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "aqueduct_03",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "aqueduct_05",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_05",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  }
+ ]
+}

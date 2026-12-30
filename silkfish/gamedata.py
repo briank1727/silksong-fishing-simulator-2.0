@@ -11,7 +11,7 @@ from fish_time import norm  # noqa: E402
 
 LURES = ('standard', 'lava', 'lifeblood')
 DICE = 'Magnetite Dice'
-TARGET = 36  # unique non-junk species the quest needs
+TARGET = 36  # default target: unique non-junk species the quest needs
 
 
 class GameData:

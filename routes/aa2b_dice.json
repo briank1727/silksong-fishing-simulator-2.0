@@ -1,0 +1,330 @@
+{
+ "version": 1,
+ "stops": [
+  {
+   "scene": "bay_island_clam",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_island_test",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": [
+    [
+     "Surface Water Region Right",
+     1416.17
+    ],
+    [
+     "Surface Water Region Mid",
+     305.57
+    ]
+   ]
+  },
+  {
+   "scene": "bay_01",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_island_tavern",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_island_pillars",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_fort_01",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_cave_01",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_cave_05",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": [
+    [
+     "Surface Water Region",
+     28.98
+    ],
+    [
+     "Surface Water Region (2)",
+     28.98
+    ],
+    [
+     "Surface Water Region (3)",
+     17.75
+    ]
+   ]
+  },
+  {
+   "scene": "bay_cave_02",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_treasure_island",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": [
+    [
+     "Surface Water Region",
+     1849.44
+    ]
+   ]
+  },
+  {
+   "scene": "bay_03",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_04",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "dust_09",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": [
+    [
+     "Surface Water Region (1)",
+     39.22
+    ]
+   ]
+  },
+  {
+   "scene": "dust_05",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": [
+    [
+     "Surface Water Region (2)",
+     54.73
+    ]
+   ]
+  },
+  {
+   "scene": "dust_10",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": [
+    [
+     "Surface Water Region",
+     23.51
+    ],
+    [
+     "Surface Water Region (2)",
+     16.58
+    ]
+   ]
+  },
+  {
+   "scene": "dust_02",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "shellwood_19",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "shellwood_14",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "shellwood_04b",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "weave_03",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "shadow_13",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "shadow_24",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "shadow_18",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "greymoor_08",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "wisp_02",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "slab_03",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "hang_09",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "aqueduct_03",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "aqueduct_05",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_05",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_mansion",
+   "lure": "standard",
+   "tools": [
+    "Magnetite Dice",
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  }
+ ]
+}

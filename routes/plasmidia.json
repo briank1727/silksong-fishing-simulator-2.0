@@ -1,0 +1,86 @@
+{
+ "version": 1,
+ "stops": [
+  {
+   "scene": "shadow_13",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "shadow_02",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "greymoor_08",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "shellwood_01",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "aqueduct_03",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "aqueduct_05",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_cave_01",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_island_clam",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_island_test",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": [
+    [
+     "Surface Water Region Right",
+     1416.17
+    ],
+    [
+     "Surface Water Region Mid",
+     305.57
+    ]
+   ]
+  },
+  {
+   "scene": "bay_mansion",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "dock_08",
+   "lure": "lava",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
+   "scene": "under_18",
+   "lure": "lava",
+   "tools": [],
+   "excluded_pools": []
+  }
+ ]
+}

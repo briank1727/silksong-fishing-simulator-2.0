@@ -68,17 +68,17 @@ def coupon(ps):
     return float(np.trapezoid(1 - np.prod(1 - np.exp(-np.outer(t, p)), axis=1), t))
 
 
-def greedy(stops, rng, noise=0.0):
+def greedy(stops, rng, noise=0.0, target=TARGET):
     ch = [chances(s) for s in stops]
     room = [bite_stats(s.pool)[1] if s.can_run_dry else math.inf for s in stops]
     plan, assigned = {}, [[] for _ in stops]
-    while len(plan) < TARGET:
+    while len(plan) < target:
         best = None
         for strict in (True, False):  # first only fish a dry-able pool for half its expected bites
             for k in range(len(stops)):
                 cand = sorted((sp for sp in ch[k] if sp not in plan), key=lambda sp: -ch[k][sp])
                 base = coupon(tuple(sorted(ch[k][sp] for sp in assigned[k])))
-                for m in range(1, min(len(cand), TARGET - len(plan)) + 1):
+                for m in range(1, min(len(cand), target - len(plan)) + 1):
                     cost = coupon(tuple(sorted(ch[k][sp] for sp in assigned[k] + cand[:m])))
                     if strict and cost > 0.5 * room[k]:
                         break
@@ -148,19 +148,19 @@ def search_score(res, objective, min_success):
 
 
 def optimize(stops, data, objective='mean', min_success=0.95, accuracy='normal', seed=0, progress=None,
-             preset=None):
+             preset=None, target=TARGET):
     """progress(fraction done, best search score) is called after every batch."""
-    check_feasible(stops)
+    check_feasible(stops, target)
     pr = preset or PRESETS[accuracy]
     rng = random.Random(seed)
-    ev = Evaluator(stops, data, pr.sims, seed)
+    ev = Evaluator(stops, data, pr.sims, seed, target)
     moves = Moves(stops)
     archive = {}  # plan key -> (search score, plan)
     evaluations, restart_scores = 0, []
     start = time.monotonic()
     per = pr.seconds / pr.restarts
     for r in range(pr.restarts):
-        cur = greedy(stops, rng, noise=0.0 if r == 0 else 0.5)
+        cur = greedy(stops, rng, noise=0.0 if r == 0 else 0.5, target=target)
         r_start, best_here, T0 = time.monotonic(), math.inf, None
         while True:
             cands = [cur] + [moves.neighbor(cur, rng) for _ in range(BATCH - 1)]
@@ -186,7 +186,7 @@ def optimize(stops, data, objective='mean', min_success=0.95, accuracy='normal',
                 progress(min(1.0, (time.monotonic() - start) / pr.seconds), min(v[0] for v in archive.values()))
         restart_scores.append(best_here)
 
-    final = Evaluator(stops, data, pr.final_sims, seed + 1)
+    final = Evaluator(stops, data, pr.final_sims, seed + 1, target)
     checked = [(final.run(p), p) for _, p in sorted(archive.values(), key=lambda v: v[0])[:ARCHIVE]]
     ok = [c for c in checked if c[0].success_rate >= min_success]
     res, plan = (min(ok, key=lambda c: c[0].stat(objective)) if ok
@@ -227,16 +227,16 @@ def unplanned(stops, data, outcome):
     return sorted(rows, key=lambda r: (-r['luck'], r['species']))
 
 
-SKIP_SIMS = 1000  # shortcut: one batch of 37 plans x 1000 runs; raise it if the skip ranking looks noisy
+SKIP_SIMS = 1000  # shortcut: one batch of (target + 1) plans x 1000 runs; raise it if the skip ranking looks noisy
 
 
 def skip_savings(stops, data, outcome, objective, n_sims=SKIP_SIMS, seed=7):
-    """After one lucky unplanned catch you need only TARGET - 1 planned species. Carrying on with the plan then stops
-    at 36, dropping whatever comes last. For each planned species: time saved (by `objective`) by deliberately
+    """After one lucky unplanned catch you need one planned species fewer. Carrying on with the plan then stops
+    at the target, dropping whatever comes last. For each planned species: time saved (by `objective`) by deliberately
     skipping it instead. All options share one batch, so they're compared on the same luck."""
     plan = outcome.plan
     names = sorted(plan, key=lambda sp: (plan[sp], sp))
-    ev = Evaluator(stops, data, n_sims, seed, target=TARGET - 1)  # the bonus fish already counts toward 36
+    ev = Evaluator(stops, data, n_sims, seed, target=len(plan) - 1)  # the bonus fish already counts toward the target
     keep, *skips = ev.run_many([plan] + [{k: v for k, v in plan.items() if k != sp} for sp in names])
     base = keep.stat(objective)
     rows = [{'species': sp, 'route_index': stops[plan[sp]].route_index, 'scene': stops[plan[sp]].scene,

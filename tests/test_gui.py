@@ -95,9 +95,10 @@ def test_settings_are_remembered_across_sessions(app, root):
     app.obj_var.set('p90')
     app.acc_var.set('fast')
     app.min_var.set(90)
-    assert load_settings(app.settings_path) == {'objective': 'p90', 'accuracy': 'fast', 'min_success': 0.9}
+    app.target_var.set(20)
+    assert load_settings(app.settings_path) == {'objective': 'p90', 'accuracy': 'fast', 'min_success': 0.9, 'target': 20}
     again = App(root, DATA, settings_path=app.settings_path)  # next launch
-    assert (again.obj_var.get(), again.acc_var.get(), again.min_var.get()) == ('p90', 'fast', 90)
+    assert (again.obj_var.get(), again.acc_var.get(), again.min_var.get(), again.target_var.get()) == ('p90', 'fast', 90, 20)
     again.destroy()
 
 
@@ -107,7 +108,7 @@ def test_bad_settings_file_falls_back_to_defaults(tmp_path):
     assert load_settings(str(p)) == DEFAULTS  # missing
     p.write_text('{oops')
     assert load_settings(str(p)) == DEFAULTS  # corrupt
-    p.write_text('{"objective": "median", "accuracy": "fast", "min_success": 7}')
+    p.write_text('{"objective": "median", "accuracy": "fast", "min_success": 7, "target": 0}')
     assert load_settings(str(p)) == dict(DEFAULTS, accuracy='fast')  # only the valid value kept
 
 
@@ -143,7 +144,7 @@ def test_results_save_and_reopen(app, monkeypatch, tmp_path):
     app.route = Route([Stop(sc) for sc in water])
     app.preset = Preset(sims=40, seconds=0.3, restarts=1, final_sims=300)
     stops, skipped = resolve(app.route, DATA)
-    app._work(stops, skipped, 'p90', 0.9, 'fast')
+    app._work(stops, skipped, 'p90', 0.9, 'fast', 20)
     app._poll()
 
     def shown():
@@ -151,6 +152,7 @@ def test_results_save_and_reopen(app, monkeypatch, tmp_path):
                 [app.stats_tree.item(i, 'values') for i in app.stats_tree.get_children()],
                 [app.skip_tree.item(i, 'values') for i in app.skip_tree.get_children()], app.totals_var.get())
     before = shown()
+    assert before[-1].startswith('20 fish')
     monkeypatch.setattr(gui, 'RESULTS', str(tmp_path))
     monkeypatch.setattr(gui.simpledialog, 'askstring', lambda *a, **k: 'my run: v1')
     app._save_results()

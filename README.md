@@ -27,7 +27,7 @@
 | [tools/fish_time.py](tools/fish_time.py) | Ranks pools by expected fishing time for target fish and your setup, e.g. `python tools/fish_time.py Mandara --dice --tool "Deep Pearl"` (or `python -m silkfish rank …`). Assumes a fresh pool and pity (also after every refill), +10 placement only for pools wider than 20, and counts FSM time only (no cast, fight or reel time) |
 
 ## Route optimizer
-Finds where to fish along your route to get 36 unique non-junk fish in the least fishing time. Its assumptions and design are in [docs/Optimizer Plan.md](docs/Optimizer%20Plan.md).
+Finds where to fish along your route to get 36 unique non-junk fish (or another target you set) in the least fishing time. Its assumptions and design are in [docs/Optimizer Plan.md](docs/Optimizer%20Plan.md).
 ```
 pip install numpy        # pytest too, to run the tests
 python -m silkfish
@@ -35,9 +35,9 @@ python -m silkfish
 1. Add the rooms your route passes, in order. Search by scene, area, catch table or fish (e.g. `mandara`, `greymoor raggle`), then double-click a room or press Enter. Each new stop copies the loadout of the row above it.
 2. To change equipment for a stretch, select those rows (shift/ctrl-click), set the lure and tools, and click **Apply to selected**. **Fill down** copies one row's loadout to every row below it.
 3. Untick any pool that's out of bounds in the **Pools** panel.
-4. Pick the goal (mean, P75, P90 or P95), the accuracy (fast ≈ 6 s, normal ≈ 30 s, accurate ≈ 3 min) and the minimum success rate in the **Route** tab's toolbar, then click **Run**. The plan opens in the **Results** tab. **Save results…** asks for a name and saves everything shown to `results/<name>.txt` (JSON); **Open results…** shows a saved one again. These three are remembered between sessions (in `settings.json`) and apply to whatever route you open.
+4. Pick the target number of fish (default 36), the goal (mean, P75, P90 or P95), the accuracy (fast ≈ 6 s, normal ≈ 30 s, accurate ≈ 3 min) and the minimum success rate in the **Route** tab's toolbar, then click **Run**. The plan opens in the **Results** tab. **Save results…** asks for a name and saves everything shown to `results/<name>.txt` (JSON); **Open results…** shows a saved one again. These four are remembered between sessions (in `settings.json`) and apply to whatever route you open.
 5. Optionally click **Suggest pools** in the **Suggestions** tab (about a minute). It lists the best pools outside your route for each lure (5 Standard, 3 Lava, 1 Lifeblood) that would cut fishing time, how much each would save, and where in the route it would go. See [docs/Optimizer Plan.md §12](docs/Optimizer%20Plan.md#12-suggesting-pools).
-6. **Play the plan:** at each stop in the results, cast until you have every species in its *Catch* column, then move on. Skip a stop whose species you already caught by chance, and stop fishing at 36. *Fished* says how often a stop is needed at all.
+6. **Play the plan:** at each stop in the results, cast until you have every species in its *Catch* column, then move on. Skip a stop whose species you already caught by chance, and stop fishing at your target (36 by default). *Fished* says how often a stop is needed at all.
 
 The times count only the time from lure landing to bite (no casting, fight, reel or walking), and assume you never lose a fish and never die, rest at a bench or save-quit mid-route. See the design doc's [known limitations](docs/Optimizer%20Plan.md#11-known-limitations).
 

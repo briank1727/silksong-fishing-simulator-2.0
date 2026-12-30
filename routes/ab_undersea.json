@@ -1,0 +1,110 @@
+{
+ "version": 1,
+ "stops": [
+  {
+   "scene": "bay_island_clam",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_island_test",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": [
+    [
+     "Surface Water Region Right",
+     1416.17
+    ],
+    [
+     "Surface Water Region Mid",
+     305.57
+    ]
+   ]
+  },
+  {
+   "scene": "bay_01",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_island_tavern",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_island_pillars",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_fort_01",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_fort_02",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_cave_01",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_cave_05",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_cave_02",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_treasure_island",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  },
+  {
+   "scene": "bay_mansion",
+   "lure": "standard",
+   "tools": [
+    "Volt Filament"
+   ],
+   "excluded_pools": []
+  }
+ ]
+}

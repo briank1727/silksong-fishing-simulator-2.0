@@ -1,0 +1,443 @@
+{
+ "version": 1,
+ "name": "ab_undersea",
+ "created": "2026-12-28T18:22:44",
+ "route_file": null,
+ "route": {
+  "version": 1,
+  "stops": [
+   {
+    "scene": "bay_island_clam",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_island_test",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": [
+     [
+      "Surface Water Region Right",
+      1416.17
+     ],
+     [
+      "Surface Water Region Mid",
+      305.57
+     ]
+    ]
+   },
+   {
+    "scene": "bay_01",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_island_tavern",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_island_pillars",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_fort_01",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_fort_02",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_cave_01",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_cave_05",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_cave_02",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_treasure_island",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   },
+   {
+    "scene": "bay_mansion",
+    "lure": "standard",
+    "tools": [
+     "Volt Filament"
+    ],
+    "excluded_pools": []
+   }
+  ]
+ },
+ "objective": "mean",
+ "accuracy": "normal",
+ "min_success": 0.95,
+ "target": 12,
+ "feasible": true,
+ "success_rate": 1.0,
+ "stops_fished": 8,
+ "time_per_cast": 14.541309730602958,
+ "evaluations": 8416,
+ "stats": {
+  "mean": {
+   "time": 251.3727130509872,
+   "casts": 17.2868
+  },
+  "p75": {
+   "time": 279.80074344266404,
+   "casts": 19.0
+  },
+  "p90": {
+   "time": 312.7774783048642,
+   "casts": 21.0
+  },
+  "p95": {
+   "time": 335.0154218881226,
+   "casts": 22.0
+  }
+ },
+ "plan": [
+  {
+   "stop": 0,
+   "route_index": 0,
+   "scene": "bay_island_clam",
+   "pool": "Surface Water Region",
+   "width": 5251.97,
+   "group": "Bay Clam",
+   "lure": "standard",
+   "species": [
+    "Sea Criggle"
+   ],
+   "fished_share": 1.0,
+   "bites_mean": 2.6787,
+   "time_mean": 38.82554117261427,
+   "time_p90": 76.80414588276135
+  },
+  {
+   "stop": 1,
+   "route_index": 1,
+   "scene": "bay_island_test",
+   "pool": "Surface Water Region Left",
+   "width": 1895.45,
+   "group": "Bay Reef Left",
+   "lure": "standard",
+   "species": [
+    "Shell Hermit"
+   ],
+   "fished_share": 1.0,
+   "bites_mean": 1.8319,
+   "time_mean": 26.89561591153108,
+   "time_p90": 51.918584626815054
+  },
+  {
+   "stop": 4,
+   "route_index": 3,
+   "scene": "bay_island_tavern",
+   "pool": "Surface Water Region",
+   "width": 5251.97,
+   "group": "Bay Tavern",
+   "lure": "standard",
+   "species": [
+    "Salt Urchin"
+   ],
+   "fished_share": 0.4993,
+   "bites_mean": 1.41,
+   "time_mean": 20.2245829730534,
+   "time_p90": 62.55788518082128
+  },
+  {
+   "stop": 8,
+   "route_index": 7,
+   "scene": "bay_cave_01",
+   "pool": "Surface Water Region",
+   "width": 40.65,
+   "group": "Bay Kelp Entrance",
+   "lure": "standard",
+   "species": [
+    "Slig"
+   ],
+   "fished_share": 0.7509,
+   "bites_mean": 1.494,
+   "time_mean": 22.053515407580793,
+   "time_p90": 53.01627130989954
+  },
+  {
+   "stop": 10,
+   "route_index": 8,
+   "scene": "bay_cave_05",
+   "pool": "Surface Water Region (4)",
+   "width": 49.45,
+   "group": "Bay Kelp Upper",
+   "lure": "standard",
+   "species": [
+    "Lydra",
+    "Sea Gel",
+    "Sorsha"
+   ],
+   "fished_share": 1.0,
+   "bites_mean": 4.2791,
+   "time_mean": 62.61398379402217,
+   "time_p90": 100.93621484669353
+  },
+  {
+   "stop": 11,
+   "route_index": 9,
+   "scene": "bay_cave_02",
+   "pool": "Surface Water Region",
+   "width": 109.19,
+   "group": "Bay Kelp East",
+   "lure": "standard",
+   "species": [
+    "Laoma"
+   ],
+   "fished_share": 0.6622,
+   "bites_mean": 1.4854,
+   "time_mean": 21.8764083452423,
+   "time_p90": 57.49882685580663
+  },
+  {
+   "stop": 12,
+   "route_index": 10,
+   "scene": "bay_treasure_island",
+   "pool": "Surface Water Region",
+   "width": 5251.97,
+   "group": "Bay Treasure Island",
+   "lure": "standard",
+   "species": [
+    "Red Grendis"
+   ],
+   "fished_share": 0.664,
+   "bites_mean": 0.981,
+   "time_mean": 13.813709174099856,
+   "time_p90": 32.45983946200937
+  },
+  {
+   "stop": 13,
+   "route_index": 11,
+   "scene": "bay_mansion",
+   "pool": "Surface Water Region",
+   "width": 5251.97,
+   "group": "Bay Mansion",
+   "lure": "standard",
+   "species": [
+    "Cuegong",
+    "Flinnlin",
+    "Squibble"
+   ],
+   "fished_share": 0.9753,
+   "bites_mean": 3.1267,
+   "time_mean": 45.06935627284328,
+   "time_p90": 81.5705595903809
+  }
+ ],
+ "skipped": [],
+ "unplanned": [
+  {
+   "species": "Cone Hermit",
+   "rooms": [
+    "#2 bay_island_test (fished)"
+   ],
+   "luck": 0.291
+  },
+  {
+   "species": "Pod Hermit",
+   "rooms": [
+    "#2 bay_island_test (fished)"
+   ],
+   "luck": 0.2382
+  },
+  {
+   "species": "Spindlefin",
+   "rooms": [
+    "#4 bay_island_tavern (fished)",
+    "#5 bay_island_pillars"
+   ],
+   "luck": 0.1706
+  }
+ ],
+ "skip": [
+  {
+   "species": "Laoma",
+   "route_index": 9,
+   "scene": "bay_cave_02",
+   "saved": 6.784176090667813
+  },
+  {
+   "species": "Sorsha",
+   "route_index": 8,
+   "scene": "bay_cave_05",
+   "saved": 4.956981033655268
+  },
+  {
+   "species": "Lydra",
+   "route_index": 8,
+   "scene": "bay_cave_05",
+   "saved": 1.585227165027021
+  },
+  {
+   "species": "Sea Gel",
+   "route_index": 8,
+   "scene": "bay_cave_05",
+   "saved": 1.3260569772733106
+  },
+  {
+   "species": "Cuegong",
+   "route_index": 11,
+   "scene": "bay_mansion",
+   "saved": 0.0
+  },
+  {
+   "species": "Flinnlin",
+   "route_index": 11,
+   "scene": "bay_mansion",
+   "saved": 0.0
+  },
+  {
+   "species": "Squibble",
+   "route_index": 11,
+   "scene": "bay_mansion",
+   "saved": 0.0
+  },
+  {
+   "species": "Salt Urchin",
+   "route_index": 3,
+   "scene": "bay_island_tavern",
+   "saved": -1.5576680964218212
+  },
+  {
+   "species": "Red Grendis",
+   "route_index": 10,
+   "scene": "bay_treasure_island",
+   "saved": -2.066408961811959
+  },
+  {
+   "species": "Sea Criggle",
+   "route_index": 0,
+   "scene": "bay_island_clam",
+   "saved": -2.2122411723256903
+  },
+  {
+   "species": "Slig",
+   "route_index": 7,
+   "scene": "bay_cave_01",
+   "saved": -2.4623132681372795
+  },
+  {
+   "species": "Shell Hermit",
+   "route_index": 1,
+   "scene": "bay_island_test",
+   "saved": -10.589723338395004
+  }
+ ],
+ "histogram": {
+  "counts": [
+   5,
+   23,
+   79,
+   210,
+   372,
+   630,
+   834,
+   1050,
+   1090,
+   1092,
+   1099,
+   876,
+   730,
+   575,
+   428,
+   298,
+   214,
+   137,
+   97,
+   69,
+   42,
+   23,
+   9,
+   11,
+   6,
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  "edges": [
+   123.74175604652085,
+   136.57523981594392,
+   149.408723585367,
+   162.24220735479008,
+   175.07569112421317,
+   187.90917489363625,
+   200.74265866305933,
+   213.5761424324824,
+   226.4096262019055,
+   239.24310997132858,
+   252.07659374075166,
+   264.91007751017474,
+   277.74356127959777,
+   290.57704504902085,
+   303.41052881844394,
+   316.244012587867,
+   329.0774963572901,
+   341.9109801267132,
+   354.74446389613627,
+   367.57794766555935,
+   380.41143143498243,
+   393.2449152044055,
+   406.0783989738286,
+   418.9118827432517,
+   431.7453665126747,
+   444.5788502820978,
+   457.4123340515209,
+   470.24581782094396,
+   483.07930159036704,
+   495.9127853597901,
+   508.7462691292132
+  ]
+ }
+}
