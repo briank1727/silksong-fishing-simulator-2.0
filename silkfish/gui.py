@@ -12,7 +12,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 import numpy as np
 
 from .gamedata import LURES, ROOT, TARGET, GameData, norm
-from .optimize import optimize, report, skip_savings, unplanned
+from .optimize import PRESETS, optimize, play_by_rules, report, unplanned
 from .suggest import suggest
 from .route import ACCURACIES, OBJECTIVES, Infeasible, Route, RouteError, Stop, is_excluded, resolve, validate
 
@@ -40,6 +40,15 @@ def load_settings(path=SETTINGS):
 
 def mmss(seconds):
     return f'{int(seconds // 60)}:{int(round(seconds % 60)):02d}' if np.isfinite(seconds) else '—'
+
+
+def leave_text(row):
+    """When to leave a pool early, for one of optimize.leave_rules' rows."""
+    if row.get('reserve'):
+        return 'Can run dry: save a skip for it'
+    if row['any']:
+        return f"Skip the stop ({row['species'][0]})" if len(row['species']) == 1 else 'When any 1 is left'
+    return f"If only {' or '.join(', '.join(row['species']).rsplit(', ', 1))} is left"
 
 
 class App(ttk.Frame):
@@ -202,10 +211,12 @@ class App(ttk.Frame):
         extras.pack(fill='both', expand=True, pady=4)
         self.unplanned_tree = self._side_table(
             extras, 'Fish you could catch but the plan skips', (('fish', 'Fish', 150), ('luck', 'Caught by luck', 105),
-                                                                ('rooms', 'Rooms on your route', 330)))
-        self.skip_tree = self._side_table(
-            extras, 'After a lucky fish: skip the top-ranked one still ahead',
-            (('rank', 'Rank', 45), ('fish', 'Fish', 150), ('stop', 'Stop', 190), ('saved', 'Saves', 80)))
+                                                                ('rooms', 'Rooms on your route', 240)))
+        self.leave_tree = self._side_table(
+            extras, 'After a lucky fish: leave one behind at the top-ranked pool still ahead.\n'
+                    'If a fish not listed is the one missing, catch it and keep the skip.',
+            (('rank', 'Rank', 45), ('stop', 'Stop', 170), ('group', 'Group', 125), ('leave', 'OK to leave', 225),
+             ('saved', 'Saves', 80)))
         box = ttk.Frame(tab)
         box.pack(fill='x')
         self.skipped_text = tk.Text(box, height=1, wrap='word', foreground='#a33', relief='flat', font='TkDefaultFont',
@@ -554,8 +565,8 @@ class App(ttk.Frame):
             out = optimize(stops, self.data, objective, min_success, accuracy, preset=self.preset, target=target,
                            progress=lambda f, s: self.queue.put(('progress', f, s)))
             self.queue.put(('progress', 1.0, 0))
-            extra = (unplanned(stops, self.data, out), skip_savings(stops, self.data, out, objective))
-            self.queue.put(('done', stops, skipped, out, objective, min_success, accuracy, *extra))
+            play_by_rules(stops, self.data, out, objective, min_success, (self.preset or PRESETS[accuracy]).final_sims)
+            self.queue.put(('done', stops, skipped, out, objective, min_success, accuracy, unplanned(stops, self.data, out)))
         except Infeasible as e:
             self.queue.put(('error', 'Not enough species', str(e)))
         except Exception:  # surface anything unexpected instead of dying silently in the thread
@@ -567,7 +578,7 @@ class App(ttk.Frame):
             msg = self.queue.get_nowait()
             if msg[0] == 'progress':
                 self.progress['value'] = msg[1] * 100
-                self.status.set('Checking the best plans and ranking fish to skip…' if msg[1] >= 1 else f'Searching… best so far {mmss(msg[2])}')
+                self.status.set('Checking the best plans and ranking pools to leave early…' if msg[1] >= 1 else f'Searching… best so far {mmss(msg[2])}')
             elif msg[0] == 'status':
                 self.progress['value'] = msg[1] * 100
                 self.status.set(msg[2])
@@ -587,7 +598,7 @@ class App(ttk.Frame):
             self.after(100, self._poll)
 
     # ---------- results ----------
-    def _show_results(self, stops, skipped, out, objective, min_success, accuracy, unplanned_rows, skip_rows):
+    def _show_results(self, stops, skipped, out, objective, min_success, accuracy, unplanned_rows):
         r = out.result
         counts, edges = np.histogram(r.total[r.success], bins=30) if r.success.any() else ([], [])
         self._render_results({
@@ -597,7 +608,7 @@ class App(ttk.Frame):
             'success_rate': r.success_rate, 'stops_fished': len(set(out.plan.values())),
             'time_per_cast': r.time_per_cast(), 'evaluations': out.evaluations,
             'stats': {k: {'time': r.stat(k), 'casts': r.stat(k, r.casts)} for k in OBJECTIVES},
-            'plan': report(stops, out), 'skipped': skipped, 'unplanned': unplanned_rows, 'skip': skip_rows,
+            'plan': report(stops, out), 'skipped': skipped, 'unplanned': unplanned_rows, 'leave': out.leave,
             'histogram': {'counts': [int(c) for c in counts], 'edges': [float(e) for e in edges]},
         })
         self.tabs.select(self.results_tab)
@@ -639,11 +650,13 @@ class App(ttk.Frame):
         self.unplanned_tree.delete(*self.unplanned_tree.get_children())
         for row in v['unplanned']:
             self.unplanned_tree.insert('', 'end', values=(row['species'], f"{row['luck']:.0%}", ', '.join(row['rooms'])))
-        self.skip_tree.delete(*self.skip_tree.get_children())
-        for n, row in enumerate(v['skip'], 1):
-            self.skip_tree.insert('', 'end', values=(n, row['species'], f"#{row['route_index'] + 1} {row['scene']}",
-                                                     f"{row['saved']:.0f} s"))
-        self.skip_tree.heading('saved', text=f'Saves ({objective})')
+        self.leave_tree.delete(*self.leave_tree.get_children())
+        for n, row in enumerate(v.get('leave', []), 1):
+            self.leave_tree.insert('', 'end', values=(n, f"#{row['route_index'] + 1} {row['scene']}", row['group'],
+                                                      leave_text(row), f"{row['saved']:.0f} s"))
+        if 'leave' not in v:  # saved when this table still ranked single fish
+            self.leave_tree.insert('', 'end', values=('', 'Older results:', 'run again', 'to rank pools', ''))
+        self.leave_tree.heading('saved', text=f'Saves ({objective})')
         self._histogram()
 
     def _save_results(self):

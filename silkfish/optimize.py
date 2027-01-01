@@ -46,6 +46,7 @@ class Outcome:
     feasible: bool       # meets min_success
     evaluations: int
     restart_scores: list = field(default_factory=list)  # best search score of each restart
+    leave: list = field(default_factory=list)  # leave_rules' rows, once play_by_rules has run
 
 
 def chances(stop):
@@ -66,6 +67,26 @@ def coupon(ps):
     p = np.array(ps)
     t = np.linspace(0, 40 / p.min(), 1500)
     return float(np.trapezoid(1 - np.prod(1 - np.exp(-np.outer(t, p)), axis=1), t))
+
+
+@lru_cache(maxsize=100_000)
+def last_fish_bites(ps, n_ok):
+    """Expected bites spent with one of the first n_ok species of ps as the only one missing (as coupon: no pity)."""
+    p = np.array(ps)
+    t = np.linspace(0, 40 / p.min(), 1500)
+    miss = np.exp(-np.outer(t, p))
+    return sum(float(np.trapezoid(miss[:, i] * np.prod(np.delete(1 - miss, i, 1), 1), t)) for i in range(n_ok))
+
+
+def quick_rules(ch, plan):
+    """Evaluator leave rules estimated without simulating, for comparing plans (leave_rules takes seconds per plan).
+    ch: chances() of every stop. Savings are in bites, which is enough to rank stops."""
+    rules, last = {}, max(plan.values())
+    for k in set(plan.values()):
+        fish = sorted((sp for sp in plan if plan[sp] == k), key=lambda sp: (ch[k][sp], sp))
+        ok = [sp for sp in fish if k == last or ch[k][sp] <= LEAVE_SIMILAR * ch[k][fish[0]]]
+        rules[k] = (last_fish_bites(tuple(ch[k][sp] for sp in fish), len(ok)), ok)
+    return rules
 
 
 def greedy(stops, rng, noise=0.0, target=TARGET):
@@ -154,7 +175,7 @@ def optimize(stops, data, objective='mean', min_success=0.95, accuracy='normal',
     pr = preset or PRESETS[accuracy]
     rng = random.Random(seed)
     ev = Evaluator(stops, data, pr.sims, seed, target)
-    moves = Moves(stops)
+    moves, ch = Moves(stops), [chances(s) for s in stops]
     archive = {}  # plan key -> (search score, plan)
     evaluations, restart_scores = 0, []
     start = time.monotonic()
@@ -164,6 +185,7 @@ def optimize(stops, data, objective='mean', min_success=0.95, accuracy='normal',
         r_start, best_here, T0 = time.monotonic(), math.inf, None
         while True:
             cands = [cur] + [moves.neighbor(cur, rng) for _ in range(BATCH - 1)]
+            # without leave rules: with them the search plans near-impossible fish to leave behind, and is no faster
             scores = [search_score(x, objective, min_success) for x in ev.run_many(cands)]
             evaluations += len(cands)
             for c, s in zip(cands, scores):
@@ -187,7 +209,7 @@ def optimize(stops, data, objective='mean', min_success=0.95, accuracy='normal',
         restart_scores.append(best_here)
 
     final = Evaluator(stops, data, pr.final_sims, seed + 1, target)
-    checked = [(final.run(p), p) for _, p in sorted(archive.values(), key=lambda v: v[0])[:ARCHIVE]]
+    checked = [(final.run(p, quick_rules(ch, p)), p) for _, p in sorted(archive.values(), key=lambda v: v[0])[:ARCHIVE]]
     ok = [c for c in checked if c[0].success_rate >= min_success]
     res, plan = (min(ok, key=lambda c: c[0].stat(objective)) if ok
                  else max(checked, key=lambda c: c[0].success_rate))
@@ -227,18 +249,57 @@ def unplanned(stops, data, outcome):
     return sorted(rows, key=lambda r: (-r['luck'], r['species']))
 
 
-SKIP_SIMS = 1000  # shortcut: one batch of (target + 1) plans x 1000 runs; raise it if the skip ranking looks noisy
+LEAVE_SIMS = 4000
+LEAVE_TIE = 1.0      # seconds: rules this close are within simulation noise
+LEAVE_SIMILAR = 2.0  # a tied rule may cover several fish only if their chances are within this factor
 
 
-def skip_savings(stops, data, outcome, objective, n_sims=SKIP_SIMS, seed=7):
-    """After one lucky unplanned catch you need one planned species fewer. Carrying on with the plan then stops
-    at the target, dropping whatever comes last. For each planned species: time saved (by `objective`) by deliberately
-    skipping it instead. All options share one batch, so they're compared on the same luck."""
-    plan = outcome.plan
-    names = sorted(plan, key=lambda sp: (plan[sp], sp))
-    ev = Evaluator(stops, data, n_sims, seed, target=len(plan) - 1)  # the bonus fish already counts toward the target
-    keep, *skips = ev.run_many([plan] + [{k: v for k, v in plan.items() if k != sp} for sp in names])
-    base = keep.stat(objective)
-    rows = [{'species': sp, 'route_index': stops[plan[sp]].route_index, 'scene': stops[plan[sp]].scene,
-             'saved': base - r.stat(objective)} for sp, r in zip(names, skips)]
+def leave_rules(stops, data, plan, objective, n_sims=LEAVE_SIMS, seed=7):
+    """After one lucky unplanned catch you can leave one planned fish behind. For each fished stop: which fish are OK
+    to leave there when they're the only one missing, and the time saved (by `objective`) against catching the whole
+    plan. Tries the rarest fish, then either of the two rarest, and so on up to any of them; fish with equal chances
+    go together. A tie goes to the widest rule whose fish have similar chances, so a common fish is never OK to leave
+    just because it's seldom the one missing. All options share one batch, so they're compared on the same luck."""
+    options = []
+    last = max(plan.values())  # fishing ends there with one fish missing whatever the rule, so only 'any' is tried
+    for k in sorted(set(plan.values())):
+        ch = chances(stops[k])
+        fish = sorted((sp for sp in plan if plan[sp] == k), key=lambda sp: (ch[sp], sp))
+        options += [(k, fish[:m], m == len(fish)) for m in range(1, len(fish) + 1)
+                    if m == len(fish) or k != last and not math.isclose(ch[fish[m - 1]], ch[fish[m]])]
+    n = len(plan)  # the lucky fish already counts toward the target, except in the full plan
+    ev = Evaluator(stops, data, n_sims, seed, target=[n] + [n - 1] * len(options))
+    full, *results = ev.run_many([plan] * (len(options) + 1), [{}] + [{k: (0, fish)} for k, fish, _ in options])
+    by_stop = {}
+    for option, r in zip(options, results):
+        by_stop.setdefault(option[0], []).append((r.stat(objective), *option[1:]))
+    rows = []
+    for k, tried in by_stop.items():
+        best = min(t for t, _, _ in tried)
+        tied = [o for o in tried if o[0] <= best + LEAVE_TIE]
+        ch = chances(stops[k])
+        similar = [o for o in tied if ch[o[1][-1]] <= LEAVE_SIMILAR * ch[o[1][0]]]
+        t, fish, any_one = similar[-1] if similar else tied[0]
+        rows.append({'stop': k, 'route_index': stops[k].route_index, 'scene': stops[k].scene,
+                     'group': stops[k].group['name'], 'species': fish, 'any': any_one, 'saved': full.stat(objective) - t})
     return sorted(rows, key=lambda r: -r['saved'])
+
+
+def play_by_rules(stops, data, outcome, objective, min_success, n_sims, seed=2):
+    """Replace the quick rules behind the outcome's times with simulated ones, and re-time the plan played by them.
+    If spending every spare fish early misses min_success, one is saved for the pools that can run dry."""
+    plan, ev = outcome.plan, Evaluator(stops, data, n_sims, seed, len(outcome.plan))
+    outcome.leave = leave_rules(stops, data, plan, objective)
+
+    def played():
+        ranks = {r['stop']: (-i, r['species']) for i, r in enumerate(outcome.leave)}
+        return ev.run(plan, ranks)
+    outcome.result = played()
+    if outcome.result.success_rate < min_success and any(stops[r['stop']].can_run_dry for r in outcome.leave):
+        before = outcome.leave, outcome.result
+        outcome.leave = sorted((dict(r, reserve=stops[r['stop']].can_run_dry) for r in outcome.leave),
+                               key=lambda r: not r['reserve'])  # stable: still by saving within each half
+        outcome.result = played()
+        if outcome.result.success_rate <= before[1].success_rate:
+            outcome.leave, outcome.result = before
+    outcome.feasible = outcome.result.success_rate >= min_success

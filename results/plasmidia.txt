@@ -1,8 +1,8 @@
 {
  "version": 1,
  "name": "plasmidia",
- "created": "2026-12-29T10:17:50",
- "route_file": null,
+ "created": "2027-01-01T00:10:18",
+ "route_file": "plasmidia.json",
  "route": {
   "version": 1,
   "stops": [
@@ -90,30 +90,30 @@
   ]
  },
  "objective": "mean",
- "accuracy": "normal",
+ "accuracy": "accurate",
  "min_success": 0.95,
  "target": 36,
  "feasible": true,
- "success_rate": 0.9503,
+ "success_rate": 0.95346,
  "stops_fished": 13,
- "time_per_cast": 14.376644985148538,
- "evaluations": 3488,
+ "time_per_cast": 14.341668322259517,
+ "evaluations": 6928,
  "stats": {
   "mean": {
-   "time": 913.1673337793926,
-   "casts": 63.517415552983266
+   "time": 903.4447815737183,
+   "casts": 62.9943993455415
   },
   "p75": {
-   "time": 975.1772194988216,
+   "time": 964.9515141714122,
    "casts": 67.0
   },
   "p90": {
-   "time": 1036.3405245776567,
+   "time": 1026.6067697862213,
    "casts": 71.0
   },
   "p95": {
-   "time": 1074.85472973242,
-   "casts": 74.0
+   "time": 1063.844274945358,
+   "casts": 73.0
   }
  },
  "plan": [
@@ -129,9 +129,9 @@
     "Scradlug"
    ],
    "fished_share": 1.0,
-   "bites_mean": 1.5534041881511103,
-   "time_mean": 21.45402089132012,
-   "time_p90": 38.59909382913646
+   "bites_mean": 1.5624986889853796,
+   "time_mean": 21.604872250849397,
+   "time_p90": 39.10594416115882
   },
   {
    "stop": 1,
@@ -145,9 +145,9 @@
     "Squittle"
    ],
    "fished_share": 1.0,
-   "bites_mean": 2.5237293486267496,
-   "time_mean": 35.23972486016368,
-   "time_p90": 71.366239019147
+   "bites_mean": 2.53067774211818,
+   "time_mean": 35.370532864522076,
+   "time_p90": 70.64117555028666
   },
   {
    "stop": 2,
@@ -162,9 +162,9 @@
     "Raggle"
    ],
    "fished_share": 1.0,
-   "bites_mean": 4.272229822161423,
-   "time_mean": 60.301653664081876,
-   "time_p90": 100.90799044829488
+   "bites_mean": 4.263671260461897,
+   "time_mean": 60.19584328398108,
+   "time_p90": 99.96476535696239
   },
   {
    "stop": 3,
@@ -177,12 +177,13 @@
    "species": [
     "Mandara",
     "Pondpollo",
-    "Scutter"
+    "Scutter",
+    "Splinterswim"
    ],
    "fished_share": 1.0,
-   "bites_mean": 7.3841944649058195,
-   "time_mean": 102.88293933415935,
-   "time_p90": 168.89199577831533
+   "bites_mean": 8.097098986847902,
+   "time_mean": 112.55550992865348,
+   "time_p90": 177.46284586244784
   },
   {
    "stop": 4,
@@ -193,15 +194,14 @@
    "group": "Swamp Aqueduct Low",
    "lure": "standard",
    "species": [
-    "Golsac",
     "Gorrag",
     "Morg",
     "Spit Squittle"
    ],
    "fished_share": 1.0,
-   "bites_mean": 7.973692518152163,
-   "time_mean": 113.74871177844604,
-   "time_p90": 164.59007666052642
+   "bites_mean": 5.966626811822206,
+   "time_mean": 85.31948003118359,
+   "time_p90": 134.98457170630562
   },
   {
    "stop": 6,
@@ -217,9 +217,9 @@
     "Whitewing"
    ],
    "fished_share": 1.0,
-   "bites_mean": 4.908239503314743,
-   "time_mean": 71.95285472894882,
-   "time_p90": 108.11762128016322
+   "bites_mean": 4.932813122731945,
+   "time_mean": 72.15129818423121,
+   "time_p90": 108.44953275291397
   },
   {
    "stop": 7,
@@ -233,9 +233,9 @@
     "Slig"
    ],
    "fished_share": 1.0,
-   "bites_mean": 1.9920025255182574,
-   "time_mean": 29.31124004741689,
-   "time_p90": 59.41214325837615
+   "bites_mean": 1.9894699305686656,
+   "time_mean": 29.319546327490944,
+   "time_p90": 58.942782667946275
   },
   {
    "stop": 8,
@@ -251,9 +251,9 @@
     "Sorsha"
    ],
    "fished_share": 1.0,
-   "bites_mean": 4.148584657476587,
-   "time_mean": 61.0615776391184,
-   "time_p90": 100.88308469832042
+   "bites_mean": 4.13196148763451,
+   "time_mean": 60.778387080927,
+   "time_p90": 100.59867752202916
   },
   {
    "stop": 9,
@@ -269,9 +269,9 @@
     "Sea Criggle"
    ],
    "fished_share": 1.0,
-   "bites_mean": 5.518362622329791,
-   "time_mean": 79.44188162030068,
-   "time_p90": 120.46877782072058
+   "bites_mean": 5.036834266775743,
+   "time_mean": 72.6224885906693,
+   "time_p90": 115.56325742240772
   },
   {
    "stop": 10,
@@ -287,9 +287,9 @@
     "Shell Hermit"
    ],
    "fished_share": 1.0,
-   "bites_mean": 5.508365779227613,
-   "time_mean": 80.2619614673398,
-   "time_p90": 122.96122430155322
+   "bites_mean": 3.8522014557506346,
+   "time_mean": 56.513838768900115,
+   "time_p90": 98.14268564003433
   },
   {
    "stop": 11,
@@ -305,9 +305,9 @@
     "Squibble"
    ],
    "fished_share": 1.0,
-   "bites_mean": 4.4219720088393135,
-   "time_mean": 63.719191587357386,
-   "time_p90": 95.33555025829423
+   "bites_mean": 4.413588404337885,
+   "time_mean": 63.92238637131822,
+   "time_p90": 95.35065807962201
   },
   {
    "stop": 12,
@@ -327,9 +327,9 @@
     "Skurklin"
    ],
    "fished_share": 1.0,
-   "bites_mean": 11.618015363569398,
-   "time_mean": 170.5960538842468,
-   "time_p90": 215.75257575173188
+   "bites_mean": 11.632076856921108,
+   "time_mean": 170.75505521249153,
+   "time_p90": 215.97844886875922
   },
   {
    "stop": 13,
@@ -343,326 +343,271 @@
     "Shardfin",
     "Smelg"
    ],
-   "fished_share": 0.6366410607176681,
-   "bites_mean": 1.694622750710302,
-   "time_mean": 23.195522276492856,
-   "time_p90": 62.16064959646716
+   "fished_share": 1.0,
+   "bites_mean": 4.584880330585447,
+   "time_mean": 62.33554267850034,
+   "time_p90": 101.69835240091926
   }
  ],
  "skipped": [],
  "unplanned": [
   {
-   "species": "Splinterswim",
+   "species": "Golsac",
    "rooms": [
-    "#4 shellwood_01 (fished)"
+    "#2 shadow_02 (fished)",
+    "#5 aqueduct_03 (fished)",
+    "#6 aqueduct_05"
    ],
-   "luck": 0.5134168157423972
+   "luck": 0.4849915046252596
   },
   {
    "species": "Laoma",
    "rooms": [
     "#7 bay_cave_01 (fished)"
    ],
-   "luck": 0.34999473850363044
+   "luck": 0.3452268579699201
   },
   {
    "species": "Mucklip",
    "rooms": [
     "#2 shadow_02 (fished)"
    ],
-   "luck": 0.23529411764705882
+   "luck": 0.2307385731965683
   },
   {
    "species": "Squarb",
    "rooms": [
     "#3 greymoor_08 (fished)"
    ],
-   "luck": 0.15300431442702306
+   "luck": 0.14786147295114635
   }
  ],
- "skip": [
+ "leave": [
   {
-   "species": "Scutter",
+   "stop": 3,
    "route_index": 3,
    "scene": "shellwood_01",
-   "saved": 13.731700007695963
+   "group": "Shellwood Low",
+   "species": [
+    "Scutter",
+    "Splinterswim",
+    "Mandara"
+   ],
+   "any": false,
+   "saved": 53.780772804463254
   },
   {
-   "species": "Golsac",
-   "route_index": 4,
-   "scene": "aqueduct_03",
-   "saved": 12.136212809813287
+   "stop": 10,
+   "route_index": 8,
+   "scene": "bay_island_test",
+   "group": "Bay Reef Left",
+   "species": [
+    "Pod Hermit",
+    "Cone Hermit"
+   ],
+   "any": false,
+   "saved": 39.98430525273409
   },
   {
-   "species": "Red Grendis",
+   "stop": 9,
    "route_index": 7,
    "scene": "bay_island_clam",
-   "saved": 6.575156450715895
+   "group": "Bay Clam",
+   "species": [
+    "Red Grendis",
+    "Salt Urchin",
+    "Sea Criggle"
+   ],
+   "any": true,
+   "saved": 37.16932286577958
   },
   {
-   "species": "Pod Hermit",
-   "route_index": 8,
-   "scene": "bay_island_test",
-   "saved": 4.873630413918022
-  },
-  {
-   "species": "Mandara",
-   "route_index": 3,
-   "scene": "shellwood_01",
-   "saved": 2.9567743795518027
-  },
-  {
-   "species": "Cone Hermit",
-   "route_index": 8,
-   "scene": "bay_island_test",
-   "saved": 2.4628392804077066
-  },
-  {
-   "species": "Morg",
+   "stop": 4,
    "route_index": 4,
    "scene": "aqueduct_03",
-   "saved": 1.9703701113505758
+   "group": "Swamp Aqueduct Low",
+   "species": [
+    "Morg",
+    "Gorrag"
+   ],
+   "any": false,
+   "saved": 36.884229911277885
   },
   {
-   "species": "Floonid",
+   "stop": 6,
    "route_index": 5,
    "scene": "aqueduct_05",
-   "saved": 1.7900607201841012
+   "group": "White Lake",
+   "species": [
+    "Whitewing",
+    "Floonid"
+   ],
+   "any": false,
+   "saved": 34.06831723764196
   },
   {
-   "species": "Whitewing",
-   "route_index": 5,
-   "scene": "aqueduct_05",
-   "saved": 1.1363515731934513
-  },
-  {
-   "species": "Gorrag",
-   "route_index": 4,
-   "scene": "aqueduct_03",
-   "saved": 1.0472152542361073
-  },
-  {
-   "species": "Chuttle",
+   "stop": 12,
    "route_index": 10,
    "scene": "dock_08",
-   "saved": 0.9188157728987107
+   "group": "Lava",
+   "species": [
+    "Borne",
+    "Chask",
+    "Chuttle",
+    "Gem Chuttle",
+    "Lavaslig",
+    "Marrowmunda",
+    "Skurklin"
+   ],
+   "any": true,
+   "saved": 33.22159053623852
   },
   {
-   "species": "Gem Chuttle",
-   "route_index": 10,
-   "scene": "dock_08",
-   "saved": 0.8819152158159795
-  },
-  {
-   "species": "Chask",
-   "route_index": 10,
-   "scene": "dock_08",
-   "saved": 0.8116939608078155
-  },
-  {
-   "species": "Skurklin",
-   "route_index": 10,
-   "scene": "dock_08",
-   "saved": 0.42186968178600637
-  },
-  {
-   "species": "Marrowmunda",
-   "route_index": 10,
-   "scene": "dock_08",
-   "saved": 0.37211559949685125
-  },
-  {
-   "species": "Borne",
-   "route_index": 10,
-   "scene": "dock_08",
-   "saved": 0.3703307348339422
-  },
-  {
-   "species": "Lavaslig",
-   "route_index": 10,
-   "scene": "dock_08",
-   "saved": 0.1431460489757228
-  },
-  {
-   "species": "Salt Urchin",
-   "route_index": 7,
-   "scene": "bay_island_clam",
-   "saved": 0.015438247899624002
-  },
-  {
-   "species": "Shardfin",
-   "route_index": 11,
-   "scene": "under_18",
-   "saved": 0.0
-  },
-  {
-   "species": "Smelg",
-   "route_index": 11,
-   "scene": "under_18",
-   "saved": 0.0
-  },
-  {
-   "species": "Sea Criggle",
-   "route_index": 7,
-   "scene": "bay_island_clam",
-   "saved": -0.0037085874870399493
-  },
-  {
-   "species": "Spit Squittle",
-   "route_index": 4,
-   "scene": "aqueduct_03",
-   "saved": -0.01348830431584247
-  },
-  {
-   "species": "Squibble",
-   "route_index": 9,
-   "scene": "bay_mansion",
-   "saved": -0.2796383676692358
-  },
-  {
-   "species": "Shell Hermit",
-   "route_index": 8,
-   "scene": "bay_island_test",
-   "saved": -0.33913993851103896
-  },
-  {
-   "species": "Greyleaf",
+   "stop": 2,
    "route_index": 2,
    "scene": "greymoor_08",
-   "saved": -0.6858933043890829
+   "group": "Greymoor Low",
+   "species": [
+    "Greyleaf"
+   ],
+   "any": false,
+   "saved": 31.161578237059302
   },
   {
-   "species": "Cuegong",
+   "stop": 13,
+   "route_index": 11,
+   "scene": "under_18",
+   "group": "Lava Cauldron Core",
+   "species": [
+    "Shardfin",
+    "Smelg"
+   ],
+   "any": true,
+   "saved": 30.190552726720966
+  },
+  {
+   "stop": 11,
    "route_index": 9,
    "scene": "bay_mansion",
-   "saved": -0.7273063536607651
+   "group": "Bay Mansion",
+   "species": [
+    "Flinnlin",
+    "Cuegong"
+   ],
+   "any": false,
+   "saved": 28.498695791390105
   },
   {
-   "species": "Pondpollo",
-   "route_index": 3,
-   "scene": "shellwood_01",
-   "saved": -0.8236202455071862
-  },
-  {
-   "species": "Sorsha",
+   "stop": 8,
    "route_index": 6,
    "scene": "bay_cave_01",
-   "saved": -0.8937196219834505
+   "group": "Bay Kelp Upper",
+   "species": [
+    "Lydra",
+    "Sorsha"
+   ],
+   "any": false,
+   "saved": 27.50015186052906
   },
   {
-   "species": "Sea Gel",
-   "route_index": 6,
-   "scene": "bay_cave_01",
-   "saved": -1.5582014993648272
-  },
-  {
-   "species": "Fleur",
-   "route_index": 5,
-   "scene": "aqueduct_05",
-   "saved": -1.6611346117525727
-  },
-  {
-   "species": "Lydra",
-   "route_index": 6,
-   "scene": "bay_cave_01",
-   "saved": -1.7342292969055961
-  },
-  {
-   "species": "Flinnlin",
-   "route_index": 9,
-   "scene": "bay_mansion",
-   "saved": -1.9381979842258943
-  },
-  {
-   "species": "Raggle",
-   "route_index": 2,
-   "scene": "greymoor_08",
-   "saved": -2.9802820436018465
-  },
-  {
-   "species": "Squittle",
-   "route_index": 1,
-   "scene": "shadow_02",
-   "saved": -8.180998866125492
-  },
-  {
-   "species": "Scradlug",
+   "stop": 0,
    "route_index": 0,
    "scene": "shadow_13",
-   "saved": -9.098037238636266
+   "group": "Swamp Bilewater Pens",
+   "species": [
+    "Scradlug"
+   ],
+   "any": true,
+   "saved": 21.587109569280415
   },
   {
-   "species": "Slig",
+   "stop": 1,
+   "route_index": 1,
+   "scene": "shadow_02",
+   "group": "Swamp Bilewater Low",
+   "species": [
+    "Squittle"
+   ],
+   "any": true,
+   "saved": 20.883342282460944
+  },
+  {
+   "stop": 7,
    "route_index": 6,
    "scene": "bay_cave_01",
-   "saved": -9.386565029413532
+   "group": "Bay Kelp Entrance",
+   "species": [
+    "Slig"
+   ],
+   "any": true,
+   "saved": 20.128147058482796
   }
  ],
  "histogram": {
   "counts": [
-   1,
-   1,
    2,
-   7,
-   35,
-   55,
-   110,
-   170,
-   289,
-   445,
-   572,
-   715,
-   860,
-   971,
-   940,
-   880,
-   851,
-   710,
-   585,
-   395,
-   324,
-   221,
-   144,
-   92,
-   44,
-   41,
-   22,
-   11,
-   8,
-   2
+   4,
+   14,
+   49,
+   153,
+   333,
+   725,
+   1310,
+   2007,
+   3032,
+   3856,
+   4730,
+   5332,
+   5301,
+   5005,
+   4403,
+   3475,
+   2676,
+   1978,
+   1361,
+   854,
+   505,
+   285,
+   146,
+   82,
+   28,
+   16,
+   6,
+   2,
+   3
   ],
   "edges": [
-   563.5116895763599,
-   587.3082920242562,
-   611.1048944721524,
-   634.9014969200487,
-   658.6980993679449,
-   682.4947018158412,
-   706.2913042637374,
-   730.0879067116337,
-   753.8845091595299,
-   777.6811116074261,
-   801.4777140553224,
-   825.2743165032186,
-   849.070918951115,
-   872.8675213990113,
-   896.6641238469075,
-   920.4607262948037,
-   944.2573287427,
-   968.0539311905962,
-   991.8505336384925,
-   1015.6471360863887,
-   1039.4437385342849,
-   1063.2403409821814,
-   1087.0369434300774,
-   1110.8335458779738,
-   1134.63014832587,
-   1158.4267507737663,
-   1182.2233532216626,
-   1206.0199556695588,
-   1229.816558117455,
-   1253.6131605653513,
-   1277.4097630132476
+   546.116776874952,
+   572.4816648356777,
+   598.8465527964036,
+   625.2114407571293,
+   651.576328717855,
+   677.9412166785808,
+   704.3061046393065,
+   730.6709926000322,
+   757.035880560758,
+   783.4007685214837,
+   809.7656564822094,
+   836.1305444429352,
+   862.4954324036609,
+   888.8603203643866,
+   915.2252083251124,
+   941.590096285838,
+   967.9549842465638,
+   994.3198722072896,
+   1020.6847601680151,
+   1047.049648128741,
+   1073.4145360894668,
+   1099.7794240501926,
+   1126.1443120109182,
+   1152.5091999716437,
+   1178.8740879323695,
+   1205.2389758930954,
+   1231.6038638538212,
+   1257.9687518145467,
+   1284.3336397752726,
+   1310.6985277359981,
+   1337.063415696724
   ]
  }
 }

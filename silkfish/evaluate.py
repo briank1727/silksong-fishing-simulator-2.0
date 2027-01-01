@@ -1,7 +1,8 @@
 """Simulate a fishing plan along a route, many runs at once.
 
 A plan maps each target species to the index of the stop that should catch it. At each stop you cast until every
-species assigned there that you still need is caught, or you have `target` species. A run fails if a pool runs dry
+species assigned there that you still need is caught, or you have `target` species. With leave rules, each spare fish
+(a lucky catch the plan didn't count on) also lets you leave one planned fish behind. A run fails if a pool runs dry
 before its assigned species are caught. See docs/Optimizer Plan.md §5.
 """
 import random
@@ -121,7 +122,8 @@ class Result:
 
 class Evaluator:
     """Simulates plans with n_sims runs each. Plans scored in one batch share the same luck run-for-run
-    (fish counts always, other draws while they stay in step), so differences between them are not just noise."""
+    (fish counts always, other draws while they stay in step), so differences between them are not just noise.
+    target: one number, or one per plan of the batch."""
 
     def __init__(self, stops, data, n_sims, seed=0, target=TARGET):
         self.stops, self.n, self.seed, self.target = stops, n_sims, seed, target
@@ -135,11 +137,13 @@ class Evaluator:
             if sp not in self.stops[k].species:
                 raise ValueError(f'{sp} cannot be caught at stop {k} ({self.stops[k].scene})')
 
-    def run(self, plan):
+    def run(self, plan, leave=None):
         """plan: {species name: stop index}."""
-        return self.run_many([plan])[0]
+        return self.run_many([plan], None if leave is None else [leave])[0]
 
-    def run_many(self, plans):
+    def run_many(self, plans, leave=None):
+        """leave: per plan, {stop index: (value of leaving, species OK to leave)}. With a spare fish in hand you leave a stop
+        when one of its OK species is the only one missing, unless the spares are all worth more at stops ahead."""
         for plan in plans:
             self.check(plan)
         rng = np.random.default_rng([self.seed, 2])
@@ -156,6 +160,12 @@ class Evaluator:
         for j, plan in enumerate(plans):
             for sp, k in plan.items():
                 need[k, j, self.col[sp]] = True
+        target = np.broadcast_to(self.target, P)
+        if leave is not None:
+            may_leave = np.zeros((S, P, len(self.col)), bool)
+            for j, rules in enumerate(leave):
+                for k, (_, names) in rules.items():
+                    may_leave[k, j, [self.col[sp] for sp in names]] = True
 
         def draw():  # one uniform per run, shared by that run in every plan
             return rng.random(N)
@@ -167,10 +177,32 @@ class Evaluator:
             W = weights.setdefault(ps.gid, np.tile(ps.base, (R, 1)))  # pity is shared by every stop of the group
             one_off_open = np.full(R, ps.p_one_off > 0)
             need_k = need[k]
+            if leave is not None:
+                to_go = need[k:].any(0)
+                # per plan: the species needed at each later stop where leaving is worth more than here
+                better = [need[[s for s in rules if s > k and k in rules and rules[s][0] > rules[k][0]], j].astype(np.float32)
+                          for j, rules in enumerate(leave)]
+
+            def leaving(c, j, missing):
+                """Which rows leave now although a fish is missing."""
+                out = (missing.sum(1) == 1) & ~(missing & ~may_leave[k, j]).any(1)
+                rows = np.nonzero(out)[0]
+                c, j = c[rows], j[rows]
+                spare = c.sum(1) + (to_go[j] & ~c).sum(1) - target[j]
+                for p in np.unique(j[spare > 0]):
+                    if len(better[p]):
+                        at = np.nonzero((j == p) & (spare > 0))[0]
+                        spare[at] -= ((~c[at]).astype(np.float32) @ better[p].T > 0).sum(1)
+                out[rows] = spare > 0
+                return out
 
             def fishing(rows):
-                c = caught[rows]
-                return (need_k[plan_of[rows]] & ~c).any(1) & (c.sum(1) < self.target) & ~failed[rows]
+                c, j = caught[rows], plan_of[rows]
+                missing = need_k[j] & ~c
+                stay = missing.any(1)
+                if leave is not None:
+                    stay &= ~leaving(c, j, missing)
+                return stay & (c.sum(1) < target[j]) & ~failed[rows]
 
             active = np.nonzero(fishing(np.arange(R)))[0]
             while active.size:

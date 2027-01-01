@@ -38,6 +38,12 @@
    "excluded_pools": []
   },
   {
+   "scene": "bay_05",
+   "lure": "standard",
+   "tools": [],
+   "excluded_pools": []
+  },
+  {
    "scene": "bay_cave_01",
    "lure": "standard",
    "tools": [],

@@ -126,8 +126,8 @@ def test_run_shows_results_and_skipped_scenes(app):
     assert 'width' not in first[4] and float(first[5]) > 0  # pool name and width in separate columns
     assert 'Success' in app.totals_var.get()
     assert 's per cast' in app.totals_var.get()
-    assert app.unplanned_tree.get_children() and app.skip_tree.get_children()
-    assert app.skip_tree.item(app.skip_tree.get_children()[0], 'values')[0] == '1'
+    assert app.unplanned_tree.get_children() and app.leave_tree.get_children()
+    assert app.leave_tree.item(app.leave_tree.get_children()[0], 'values')[0] == '1'
     rows = [app.stats_tree.item(i, 'values') for i in app.stats_tree.get_children()]
     assert [r[0] for r in rows] == ['Mean  (goal)', 'P75', 'P90', 'P95']  # goal defaults to mean
     assert all(':' in r[1] and r[2].isdigit() and r[3].isdigit() for r in rows)
@@ -150,7 +150,7 @@ def test_results_save_and_reopen(app, monkeypatch, tmp_path):
     def shown():
         return ([app.res_tree.item(i, 'values') for i in app.res_tree.get_children()],
                 [app.stats_tree.item(i, 'values') for i in app.stats_tree.get_children()],
-                [app.skip_tree.item(i, 'values') for i in app.skip_tree.get_children()], app.totals_var.get())
+                [app.leave_tree.item(i, 'values') for i in app.leave_tree.get_children()], app.totals_var.get())
     before = shown()
     assert before[-1].startswith('20 fish')
     monkeypatch.setattr(gui, 'RESULTS', str(tmp_path))
@@ -167,11 +167,25 @@ def test_results_save_and_reopen(app, monkeypatch, tmp_path):
     app._open_results()
     assert shown() == before and 'my run: v1' in app.results_name.get()
 
+    old = {k: v for k, v in saved.items() if k != 'leave'} | {'skip': []}  # saved before pools were ranked
+    path.write_text(json.dumps(old), encoding='utf-8')
+    app._open_results()
+    assert 'run again' in app.leave_tree.item(app.leave_tree.get_children()[0], 'values')
+
     path.write_text('{"version": 99}', encoding='utf-8')
     errors = []
     monkeypatch.setattr(gui.messagebox, 'showerror', lambda *a: errors.append(a))
     app._open_results()
     assert errors and 'Cannot open results' in errors[0][0]
+
+
+def test_leave_text():
+    from silkfish.gui import leave_text
+    assert 'save a skip' in leave_text({'species': ['A', 'B'], 'any': True, 'reserve': True})
+    assert leave_text({'species': ['A'], 'any': True}) == 'Skip the stop (A)'
+    assert leave_text({'species': ['A', 'B'], 'any': True}) == 'When any 1 is left'
+    assert leave_text({'species': ['A', 'B'], 'any': False}) == 'If only A or B is left'
+    assert leave_text({'species': ['A', 'B', 'C'], 'any': False}) == 'If only A, B or C is left'
 
 
 def test_suggest_fills_the_suggestions_tab(app, monkeypatch):

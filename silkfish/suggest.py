@@ -5,7 +5,7 @@ from collections import Counter
 
 from .evaluate import Evaluator
 from .gamedata import LURES, TARGET
-from .optimize import PRESETS, chances, coupon, greedy, optimize
+from .optimize import PRESETS, chances, coupon, greedy, optimize, quick_rules
 from .route import FishingStop, check_feasible
 
 QUOTAS = {'standard': 5, 'lava': 3, 'lifeblood': 1}  # candidates verified per lure: many runs lack the rarer lures
@@ -90,7 +90,9 @@ def suggest(route, stops, data, objective='mean', min_success=0.95, preset=None,
         plans.append({sp: pos[id(routes[k])] for sp, k in out.plan.items()})
     if progress:
         progress(0.95, 'Comparing on shared luck…')
-    alone, *withs = Evaluator(combined, data, compare_sims, seed=11, target=target).run_many(plans)
+    ch = [chances(s) for s in combined]
+    alone, *withs = Evaluator(combined, data, compare_sims, seed=11, target=target).run_many(
+        plans, [quick_rules(ch, p) for p in plans])
     rows = []
     for (est, c, at_end), res, plan in zip(top, withs, plans[1:]):
         k = pos[id(c)]

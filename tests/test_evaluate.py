@@ -117,6 +117,38 @@ def test_rejects_species_the_stop_cannot_give():
         Evaluator([stop], DATA, 10).run({'Laoma': 0})
 
 
+def test_leave_rule_only_leaves_the_named_fish():
+    stops = route_stops(('bay_cave_05',))
+    k = next(i for i, s in enumerate(stops) if {'Sea Gel', 'Sorsha'} <= s.species)
+    plan = {'Sea Gel': k, 'Sorsha': k}
+    rules = [{}, {k: (1, ['Sorsha'])}, {k: (1, list(plan))}]
+    gel, sorsha = (DATA.species.index(s) for s in plan)
+    full, named, any_one = Evaluator(stops, DATA, 500, target=1).run_many([plan] * 3, rules)
+    assert all(r.caught.sum(1).max() == 1 for r in (full, named, any_one))  # the target ends fishing first
+    none, one = Evaluator(stops, DATA, 500, target=2).run_many([plan] * 2, [{}, rules[1]])
+    lucky = one.caught.sum(1) - one.caught[:, [gel, sorsha]].sum(1)
+    assert (one.caught.sum(1) == 2).all()
+    left = ~one.caught[:, sorsha]
+    assert left.any() and (lucky[left] > 0).all()  # only a lucky fish pays for leaving
+    assert one.stat('mean') <= none.stat('mean')
+
+
+def test_a_skip_is_kept_for_a_better_pool_ahead():
+    stops = route_stops(('shellwood_01',), ('greymoor_08',), ('bay_cave_05',))
+    last = next(i for i, s in enumerate(stops) if s.scene == 'bay_cave_05' and 'Sorsha' in s.species)
+    plan = {'Mandara': 0, 'Raggle': 1, 'Sorsha': last}
+    ev = Evaluator(stops, DATA, 1000, target=2)  # one fish fewer than planned: a spare from the start
+    now, later = ev.run_many([plan] * 2, [{0: (2, ['Mandara']), 1: (1, ['Raggle'])}, {0: (1, ['Mandara']), 1: (2, ['Raggle'])}])
+    assert not now.stop_bites[:, 0].any()  # best pool: the spare is spent right away
+    assert later.stop_bites[:, 0].all()  # a better pool is ahead: keep the spare and fish this one
+
+
+def test_target_per_plan():
+    stops = route_stops(('shellwood_01',), ('greymoor_08',))
+    one, two = Evaluator(stops, DATA, 200, target=[1, 2]).run_many([{'Mandara': 0, 'Raggle': 1}] * 2)
+    assert one.total.mean() < two.total.mean() and not one.stop_bites[one.caught.sum(1) == 1, 1].any()
+
+
 def test_same_seed_same_result():
     stops = route_stops(('shellwood_01',), ('greymoor_08',))
     plan = {'Mandara': 0, 'Raggle': 1}
